@@ -1,0 +1,9 @@
+One MonoGame DesktopGL project with layers separated by folder and namespace. `Core/` is pure C# and never references MonoGame; dependencies only point into it.
+
+Folders: `Core/Board` (`Cell`, `Direction`, `GridSize`, `Minefield`, `Ground`, `Landmark`), `Core/Rules` (`Mission`, `MissionRules`, `MissionMap`, `MissionResult`, `MissionCommand`, `IMissionView`, `CellInfo`), `Core/Controllers` (`IMissionController`, `Deduction`, `RouteMap`, `OperatorBot`, `BotProfile`, `Walkway`), `Core/Generation` (`MapGenerator`), `Core/Campaign` (`MissionCatalog`, `CampaignProgress`), `Core/Simulation` (`BalanceSimulator`), `Core/Events` (bus and mission events). Outside Core: `Scenes` (one class per screen, `MissionHud`, `BoardEffects`, `SceneManager`, `GameServices`), `UI` (`Menu`), `Rendering` (`Renderer`, `BoardLayout`, `BoardArt`, themes, `FrameCapture`), `Input` (`InputState`, `AimState`, `ButtonController` for keyboard and gamepad, `MouseController`), `Audio`, `Localization`, `Settings`. `MinezonePathfinderGame.cs` is the composition root.
+
+`Minefield` is the immutable map; `Mission` is one attempt on top of it, so retrying creates a new `Mission` over the same map. Controllers receive `IMissionView`, not `Mission`: `At(cell)` returns only what a player may know. `Mission.RevealMine` answers only after the end.
+
+The game is turn based inside a 60 Hz loop: rules advance only in `Mission.Execute`. Gliding, particles and the delay between waves of a chain are drawing and live in the scene.
+
+Patterns: command (`MissionCommand`), strategy (`IMissionController`), event bus, state machines (`SceneManager`, `MissionPhase`), composition root, records changed with `with`, generate and test, seeded randomness. Build rules: warnings as errors, no implicit usings, nullable, mandatory XML documentation.
