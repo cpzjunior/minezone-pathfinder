@@ -26,6 +26,17 @@ the player always knows what to learn.
 The maps are random but fixed by a seed: everyone plays the same ones, and trying again means
 the same field. That makes learning from a mistake worth it. The save file holds no map.
 
+## Scenery
+
+Each mission happens somewhere: a village, a depot, a night road. `SceneryArt` draws the margins
+around the board, a road that arrives at the start and leaves from the destination, and the
+blocked squares (a ruined house in the village, a rock on dry land). Blocked squares always keep
+the same dark plate, so they read the same everywhere.
+
+Scenery never touches the rules, and it does not use the generator's random numbers. A test pins
+the step goals of all 12 maps (`The_campaign_maps_never_change_by_accident`). In quick missions,
+the map number also picks the scenery.
+
 ## Stars and unlocking
 
 - **Arrived:** reach the destination. This also opens the next mission.

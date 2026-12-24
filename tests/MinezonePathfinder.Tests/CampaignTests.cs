@@ -5,6 +5,7 @@ using MinezonePathfinder.Core.Campaign;
 using MinezonePathfinder.Core.Controllers;
 using MinezonePathfinder.Core.Rules;
 using MinezonePathfinder.Core.Simulation;
+using MinezonePathfinder.Scenes;
 using MinezonePathfinder.Settings;
 using Xunit;
 
@@ -83,6 +84,31 @@ public class MissionCatalogTests
             Assert.True(map.Field.MineCount == map.Rules.Mines, $"{id} lost mines: choose another seed.");
             Assert.Equal(map.Rules.Checkpoints, map.Field.Checkpoints.Count);
         }
+    }
+
+    [Fact]
+    public void Every_mission_has_its_own_scenery()
+    {
+        Assert.Equal(Enum.GetValues<Scenery>(), MissionCatalog.All.Select(mission => mission.Scenery).Order());
+    }
+
+    [Fact]
+    public void Quick_missions_take_the_scenery_from_the_map_number()
+    {
+        var setups = Enumerable.Range(0, 24).Select(seed => new MissionSetup(null, new MissionRules(), seed, null!)).ToArray();
+
+        Assert.Equal(setups[3].Scenery, setups[15].Scenery);
+        Assert.Equal(Enum.GetValues<Scenery>().Length, setups.Select(setup => setup.Scenery).Distinct().Count());
+    }
+
+    [Fact]
+    public void The_campaign_maps_never_change_by_accident()
+    {
+        // The step goals come from the solver, so they move if a map does. If this fails on
+        // purpose, measure the balance again and update the documentation.
+        var goals = MissionCatalog.All.Select(mission => Maps.Value[mission.Id].ParSteps);
+
+        Assert.Equal(new[] { 27, 24, 37, 37, 59, 49, 100, 92, 62, 62, 53, 137 }, goals);
     }
 
     [Fact]

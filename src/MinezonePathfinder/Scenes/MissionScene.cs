@@ -30,6 +30,7 @@ public sealed class MissionScene : Scene
     private readonly EventBus _events = new();
     private readonly Mission _mission;
     private readonly BoardLayout _layout;
+    private readonly SceneryArt _surroundings;
     private readonly AimState _aim = new();
     private readonly ButtonController _buttons;
     private readonly MouseController _mouse;
@@ -56,6 +57,7 @@ public sealed class MissionScene : Scene
         _setup = setup;
         _mission = new Mission(map, _events);
         _layout = new BoardLayout(map.Field.Size, GameInfo.VirtualWidth);
+        _surroundings = new SceneryArt(setup.Scenery, _layout, map.Field, GameInfo.VirtualWidth, setup.Seed);
         _operatorPosition = _layout.CenterOf(_mission.Operator);
         _buttons = new ButtonController(Input, _aim);
         _mouse = new MouseController(Input, _aim, _layout.CellAt, MissionHud.ScannerButton);
@@ -242,6 +244,7 @@ public sealed class MissionScene : Scene
         var shake = _effects.ShakeOffset;
         var offset = shake.ToPoint();
         var vision = _mission.Rules.VisionRadius;
+        _surroundings.Draw(renderer, night: vision > 0);
         foreach (var cell in _mission.Size.All())
         {
             var area = _layout.RectOf(cell);
@@ -249,7 +252,7 @@ public sealed class MissionScene : Scene
 
             // The whole field is shown once the mission is over.
             var lit = vision == 0 || _mission.Phase == MissionPhase.Over || cell.KingDistance(_mission.Operator) <= vision;
-            BoardArt.DrawCell(renderer, area, _mission.At(cell), (cell.X + cell.Y) % 2 == 1, lit);
+            BoardArt.DrawCell(renderer, area, _mission.At(cell), (cell.X + cell.Y) % 2 == 1, lit, _setup.Scenery, VariantOf(cell));
             if (_mission.RevealMine(cell))
             {
                 BoardArt.DrawMine(renderer, area.Center.ToVector2(), _layout.CellSize * 0.24f, new Color(255, 190, 90));
@@ -263,6 +266,9 @@ public sealed class MissionScene : Scene
         DrawAim(renderer);
         _effects.DrawTexts(renderer);
     }
+
+    /// <summary>A scattered number for each position, the same on every frame.</summary>
+    private static int VariantOf(Cell cell) => ((cell.X * 73) ^ (cell.Y * 151) ^ (cell.X * cell.Y * 7)) & 0xFF;
 
     private void DrawAim(Renderer renderer)
     {

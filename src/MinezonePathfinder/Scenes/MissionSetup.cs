@@ -1,3 +1,4 @@
+using System;
 using MinezonePathfinder.Core.Campaign;
 using MinezonePathfinder.Core.Rules;
 
@@ -18,6 +19,14 @@ public sealed record MissionSetup(MissionId? Mission, MissionRules Rules, int Se
         var definition = MissionCatalog.Get(id);
         return new MissionSetup(id, definition.Rules, definition.Seed, returnTo);
     }
+
+    /// <summary>
+    /// Where the mission happens. A quick mission takes it from the map number, so two players
+    /// with the same map also see the same place.
+    /// </summary>
+    public Scenery Scenery => Mission is { } id
+        ? MissionCatalog.Get(id).Scenery
+        : (Scenery)(Seed % Enum.GetValues<Scenery>().Length);
 
     /// <summary>Translation key of the title.</summary>
     public string TitleKey => Mission is { } id ? $"mission.{id}" : "quick.title";

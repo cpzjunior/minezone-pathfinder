@@ -8,14 +8,27 @@ Step-by-step guides for the most common changes, with the files each one touches
 ## Add a mission
 
 1. Add a value to `MissionId` in `Core/Campaign/MissionCatalog.cs`, in campaign order.
-2. Add its `MissionDefinition` to `MissionCatalog.All`: a seed and the rules.
+2. Add its `MissionDefinition` to `MissionCatalog.All`: a seed, a scenery and the rules.
 3. Add `mission.{Id}`, `mission.{Id}.story` and `mission.{Id}.tip` to the text table.
 4. Try some seeds with the simulator (below) and keep one with the difficulty you want.
 5. Run `dotnet test`. It fails if the map lost mines, a text is missing or a text is too long.
 
 ```csharp
-new MissionDefinition(MissionId.Swamp, 4, new MissionRules { Width = 14, Height = 9, Mines = 24, Unstable = 10, Scans = 5 }),
+new MissionDefinition(MissionId.Swamp, 4, Scenery.Swamp, new MissionRules { Width = 14, Height = 9, Mines = 24, Unstable = 10, Scans = 5 }),
 ```
+
+## Add a scenery
+
+1. Add a value to `Scenery` in `Core/Campaign/MissionCatalog.cs`.
+2. In `Rendering/SceneryArt.cs`, give it objects for the margins (`PropsOf`), objects for the
+   blocked squares (`BlocksOf`) and a ground color (`GroundOf`).
+3. A new object is a method that draws around a center, inside a square of a given size, with
+   fractions from -0.5 to 0.5. It then works at any size.
+
+Tests expect one scenery per mission. Keep the rule that protects the player: **inside the board,
+large objects only go on blocked squares**. The small marks on the soil depend on the position
+alone, so they never hint at a mine. Changing the order of the enum changes the scenery of
+quick missions, because the map number picks it.
 
 ## Add a rule
 

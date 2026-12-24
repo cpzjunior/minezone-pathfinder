@@ -26,6 +26,17 @@ jogador sempre sabe o que há para aprender.
 Os mapas são aleatórios, mas fixados por uma semente: todos jogam os mesmos, e tentar de novo traz
 o mesmo campo. Assim vale a pena aprender com um erro. O arquivo de save não guarda mapas.
 
+## Cenário
+
+Cada missão acontece em algum lugar: uma vila, um depósito, uma estrada à noite. `SceneryArt`
+desenha as margens do tabuleiro, uma estrada que chega ao início e sai do destino, e as casas
+bloqueadas (uma casa em ruínas na vila, uma rocha na terra seca). Casas bloqueadas mantêm sempre a
+mesma base escura, então são reconhecidas em qualquer lugar.
+
+O cenário nunca toca nas regras e não usa os números aleatórios do gerador. Um teste fixa as metas
+de passos dos 12 mapas (`The_campaign_maps_never_change_by_accident`). Nas missões rápidas, o
+número do mapa também escolhe o cenário.
+
 ## Estrelas e desbloqueio
 
 - **Chegou:** alcançar o destino. Isso também abre a próxima missão.

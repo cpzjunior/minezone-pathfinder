@@ -1,4 +1,6 @@
-Add a mission: value in `MissionId` (campaign order), `MissionDefinition` (seed, rules) in `MissionCatalog.All`, texts `mission.{Id}`, `.story`, `.tip`; choose the seed with the simulator; tests check that the map kept all its mines and that texts fit.
+Add a mission: value in `MissionId` (campaign order), `MissionDefinition` (seed, scenery, rules) in `MissionCatalog.All`, texts `mission.{Id}`, `.story`, `.tip`; choose the seed with the simulator; tests check that the map kept all its mines and that texts fit.
+
+Add a scenery: value in `Scenery` (`MissionCatalog.cs`), then margin objects (`PropsOf`), blocked-square objects (`BlocksOf`) and ground color (`GroundOf`) in `Rendering/SceneryArt.cs`; objects are methods drawn in fractions of a given size. Tests expect one scenery per mission. Inside the board, large objects only go on blocked squares, and soil marks depend on position alone, so scenery never hints at mines.
 
 Add a rule: property in `MissionRules` whose default disables it, logic and event in `Mission`, visibility through `CellInfo`/`IMissionView`, tests in `MissionTests` with `Minefield.Parse` (`.` soil, `*` mine, `#` ruin, `~` unstable, `S` start, `G` goal, `C` checkpoint, `+` supply), drawing in `BoardArt`, `MissionHud` or the message line.
 

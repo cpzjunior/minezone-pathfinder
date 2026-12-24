@@ -8,14 +8,27 @@ Guias passo a passo para as mudanças mais comuns, com os arquivos que cada uma 
 ## Adicionar uma missão
 
 1. Adicione um valor a `MissionId` em `Core/Campaign/MissionCatalog.cs`, na ordem da campanha.
-2. Adicione a `MissionDefinition` a `MissionCatalog.All`: uma semente e as regras.
+2. Adicione a `MissionDefinition` a `MissionCatalog.All`: uma semente, um cenário e as regras.
 3. Adicione `mission.{Id}`, `mission.{Id}.story` e `mission.{Id}.tip` à tabela de textos.
 4. Teste algumas sementes com o simulador (abaixo) e fique com uma da dificuldade desejada.
 5. Rode `dotnet test`. Ele falha se o mapa perdeu minas ou se um texto falta ou é longo demais.
 
 ```csharp
-new MissionDefinition(MissionId.Swamp, 4, new MissionRules { Width = 14, Height = 9, Mines = 24, Unstable = 10, Scans = 5 }),
+new MissionDefinition(MissionId.Swamp, 4, Scenery.Swamp, new MissionRules { Width = 14, Height = 9, Mines = 24, Unstable = 10, Scans = 5 }),
 ```
+
+## Adicionar um cenário
+
+1. Adicione um valor a `Scenery` em `Core/Campaign/MissionCatalog.cs`.
+2. Em `Rendering/SceneryArt.cs`, defina os objetos das margens (`PropsOf`), os das casas bloqueadas
+   (`BlocksOf`) e a cor do chão (`GroundOf`).
+3. Um objeto novo é um método que desenha em volta de um centro, dentro de um quadrado de tamanho
+   dado, com frações de -0.5 a 0.5. Assim ele funciona em qualquer tamanho.
+
+Os testes esperam um cenário por missão. Mantenha a regra que protege o jogador: **dentro do
+tabuleiro, objetos grandes só ficam em casas bloqueadas**. As marcas pequenas no solo dependem
+apenas da posição, então nunca dão pista de uma mina. Mudar a ordem do enum muda o cenário das
+missões rápidas, porque o número do mapa o escolhe.
 
 ## Adicionar uma regra
 

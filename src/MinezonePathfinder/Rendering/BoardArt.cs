@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using Microsoft.Xna.Framework;
 using MinezonePathfinder.Core.Board;
+using MinezonePathfinder.Core.Campaign;
 using MinezonePathfinder.Core.Rules;
 
 namespace MinezonePathfinder.Rendering;
@@ -42,14 +43,16 @@ public static class BoardArt
     /// <param name="info">What is known about it.</param>
     /// <param name="odd">True on the darker squares of the checkerboard.</param>
     /// <param name="lit">False when it is too dark to read the number.</param>
-    public static void DrawCell(Renderer renderer, Rectangle area, CellInfo info, bool odd, bool lit)
+    /// <param name="scenery">Where the mission happens: it changes the look of blocked squares.</param>
+    /// <param name="variant">Number made from the position of the square, for small differences.</param>
+    public static void DrawCell(Renderer renderer, Rectangle area, CellInfo info, bool odd, bool lit, Scenery scenery = Scenery.RuinedTown, int variant = 0)
     {
         var center = area.Center.ToVector2();
         var unit = area.Width;
         switch (info.Status)
         {
             case CellStatus.Ruin:
-                DrawRuin(renderer, area);
+                SceneryArt.DrawBlock(renderer, area, scenery, variant);
                 break;
             case CellStatus.Crater:
                 renderer.FillRect(area, odd ? OpenSoilOdd : OpenSoil);
@@ -76,6 +79,11 @@ public static class BoardArt
 
         if (info.Status is not (CellStatus.Ruin or CellStatus.Crater))
         {
+            if (!info.Unstable && info.Landmark == Landmark.None)
+            {
+                SceneryArt.DrawSoilDetail(renderer, area, variant);
+            }
+
             DrawLandmark(renderer, area, info.Landmark);
         }
 
@@ -236,19 +244,6 @@ public static class BoardArt
         for (var i = 1; i < points.Length; i++)
         {
             renderer.DrawLine(area.Location.ToVector2() + points[i - 1] * unit, area.Location.ToVector2() + points[i] * unit, unit * 0.07f, Dark);
-        }
-    }
-
-    private static void DrawRuin(Renderer renderer, Rectangle area)
-    {
-        renderer.FillRect(area, new Color(58, 58, 56));
-        var row = area.Height / 3f;
-        for (var i = 0; i < 3; i++)
-        {
-            var split = area.Width * (i % 2 == 0 ? 0.6f : 0.35f);
-            var y = area.Y + i * row + 1f;
-            renderer.FillRect(area.X + 1f, y, split - 2f, row - 2f, Steel);
-            renderer.FillRect(area.X + split + 1f, y, area.Width - split - 2f, row - 2f, new Color(102, 106, 106));
         }
     }
 
