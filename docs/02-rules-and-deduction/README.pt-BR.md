@@ -22,6 +22,13 @@ rei*: `max(|dx|, |dy|)`. Assim, um scanner de alcance 3 cobre uma área de 7 x 7
 **Abrir um zero.** Se não há mina em volta, as vizinhas são seguras e se abrem sozinhas, e assim
 por diante. É um preenchimento com fila (`Mission.Open`).
 
+<table>
+<tr>
+<td align="center"><img src="../media/images/scanner-aim.png" alt="Scanner na mão: a área colorida é o alcance"><br><sub>Scanner na mão: a área colorida é o alcance</sub></td>
+<td align="center"><a href="../media/videos/video-20261224-153225.mp4"><img src="../media/images/video-old-town.png" alt="Missão 3: ler números e varrer"></a><br><sub>▶ Missão 3: ler números e varrer</sub></td>
+</tr>
+</table>
+
 ## Área instável e reações em cadeia
 
 Uma casa instável nunca esconde mina. A primeira travessia a racha; a segunda, ou uma varredura, a
@@ -42,6 +49,15 @@ depois:  S . . . o o o . .     o = cratera
 
 Uma carga eliminou uma mina e abriu tudo em volta, mas deixou uma parede de crateras. Essa é a
 troca: informação e segurança agora, menos rotas depois.
+
+O mesmo no jogo. A varredura no alto, à direita, detonou três casas instáveis e uma mina:
+
+<table>
+<tr>
+<td align="center"><img src="../media/images/chain-before.png" alt="Antes da varredura"><br><sub>Antes da varredura</sub></td>
+<td align="center"><img src="../media/images/chain-after.png" alt="Depois: quatro crateras e chão aberto"><br><sub>Depois: quatro crateras e chão aberto</sub></td>
+</tr>
+</table>
 
 Como crateras só tiram casas, uma rota fechada nunca reabre. Então, após cada mudança,
 `RouteExists` procura do operador até cada alvo, e a missão termina na hora com "Sem passagem", em

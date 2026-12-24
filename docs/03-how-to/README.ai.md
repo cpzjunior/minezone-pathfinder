@@ -13,3 +13,5 @@ Screens derive from `Scene`, use `Menu` and open with `Services.Scenes.Switch`. 
 Capture: F2 PNG in `Pictures/Minezone Pathfinder`, F3 MP4 in `Videos/Minezone Pathfinder` (home folder as fallback), 1280x720, 60 fps, silent, through an external ffmpeg on the PATH. Stop with F3 or close the window; killing the process can break the file.
 
 Release: keep `<Version>` and `GameInfo.Version` equal, run `scripts/publish.ps1` (PowerShell 7; `-Runtimes`, `-SkipTests`), attach the zips of `artifacts/release/<version>/`.
+
+Illustrations in `docs/media/`: images/options.png, images/how-to-play.png, images/main-menu.png and videos/video-20261224-153114.mp4 (example recording, mission 1).

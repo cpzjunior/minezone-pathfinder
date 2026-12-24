@@ -93,8 +93,12 @@ public sealed class BriefingScene : Scene
         {
             Text.Format("briefing.mines", rules.Mines),
             Text.Format("briefing.scans", rules.Scans, rules.ScanRange),
-            Text.Format("briefing.armor", rules.Armor),
         };
+        if (rules.Armor > 0)
+        {
+            facts.Add(Text.Format("briefing.armor", rules.Armor));
+        }
+
         if (rules.VisionRadius > 0)
         {
             facts.Add(Text.Format("briefing.vision", rules.VisionRadius));

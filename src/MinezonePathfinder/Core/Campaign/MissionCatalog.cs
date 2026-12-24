@@ -18,7 +18,10 @@ public enum MissionId
     /// <summary>Ruined walls close the straight ways.</summary>
     OldTown,
 
-    /// <summary>No armor from here on.</summary>
+    /// <summary>
+    /// Comparing two numbers. On screen it is called "Side by Side"; the name here is older and
+    /// stays because the save files use it.
+    /// </summary>
     BareHands,
 
     /// <summary>Unstable ground.</summary>
@@ -101,7 +104,8 @@ public sealed record MissionDefinition(MissionId Id, int Seed, Scenery Scenery, 
 
 /// <summary>
 /// The campaign as data. Each mission changes one thing, so the player always learns one idea at
-/// a time. A new mission is a new entry here, not new code.
+/// a time. No mission gives armor: setting off a mine ends the attempt. A new mission is a new
+/// entry here, not new code.
 /// </summary>
 public static class MissionCatalog
 {
@@ -111,9 +115,9 @@ public static class MissionCatalog
     /// <summary>Every mission, in order.</summary>
     public static readonly IReadOnlyList<MissionDefinition> All = new[]
     {
-        new MissionDefinition(MissionId.BootCamp, 9, Scenery.TrainingCamp, new MissionRules { Width = 9, Height = 7, Mines = 6, Scans = 5, Armor = 1 }),
-        new MissionDefinition(MissionId.FirstSweep, 10, Scenery.Village, new MissionRules { Width = 11, Height = 8, Mines = 15, Scans = 6, Armor = 1 }),
-        new MissionDefinition(MissionId.OldTown, 13, Scenery.RuinedTown, new MissionRules { Width = 13, Height = 9, Mines = 17, Ruins = 18, Scans = 6, Armor = 1 }),
+        new MissionDefinition(MissionId.BootCamp, 9, Scenery.TrainingCamp, new MissionRules { Width = 9, Height = 7, Mines = 6, Scans = 5 }),
+        new MissionDefinition(MissionId.FirstSweep, 10, Scenery.Village, new MissionRules { Width = 11, Height = 8, Mines = 15, Scans = 6 }),
+        new MissionDefinition(MissionId.OldTown, 13, Scenery.RuinedTown, new MissionRules { Width = 13, Height = 9, Mines = 17, Ruins = 18, Scans = 6 }),
         new MissionDefinition(MissionId.BareHands, 8, Scenery.OpenField, new MissionRules { Width = 13, Height = 9, Mines = 21, Ruins = 8, Scans = 6 }),
         new MissionDefinition(MissionId.LooseGround, 19, Scenery.ShelledWoods, new MissionRules { Width = 14, Height = 9, Mines = 23, Ruins = 6, Unstable = 14, Scans = 6 }),
         new MissionDefinition(MissionId.ChainReaction, 19, Scenery.Depot, new MissionRules { Width = 15, Height = 10, Mines = 28, Unstable = 32, Scans = 6 }),

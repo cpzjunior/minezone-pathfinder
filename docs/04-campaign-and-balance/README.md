@@ -10,10 +10,10 @@ the player always knows what to learn.
 
 | # | Mission | Board | Mines | What is new |
 |---|---|---|---|---|
-| 1 | Boot Camp | 9 x 7 | 6 | Numbers; armor absorbs one mistake |
+| 1 | Boot Camp | 9 x 7 | 6 | Reading the numbers |
 | 2 | First Sweep | 11 x 8 | 15 | More mines: the scanner matters |
 | 3 | Old Town | 13 x 9 | 17 | Ruins block the way |
-| 4 | Bare Hands | 13 x 9 | 21 | No armor from here on |
+| 4 | Side by Side | 13 x 9 | 21 | Comparing two numbers |
 | 5 | Loose Ground | 14 x 9 | 23 | Unstable ground |
 | 6 | Chain Reaction | 15 x 10 | 28 | 32 unstable squares: blasts spread |
 | 7 | Checkpoints | 16 x 10 | 32 | Two points to visit first |
@@ -26,6 +26,21 @@ the player always knows what to learn.
 The maps are random but fixed by a seed: everyone plays the same ones, and trying again means
 the same field. That makes learning from a mistake worth it. The save file holds no map.
 
+<table>
+<tr>
+<td align="center"><img src="../media/images/campaign.png" alt="Campaign"><br><sub>Campaign</sub></td>
+<td align="center"><img src="../media/images/briefing.png" alt="Briefing of mission 3"><br><sub>Briefing of mission 3</sub></td>
+</tr>
+<tr>
+<td align="center"><a href="../media/videos/video-20261224-153114.mp4"><img src="../media/images/video-boot-camp.png" alt="Mission 1: Boot Camp"></a><br><sub>▶ Mission 1: Boot Camp</sub></td>
+<td align="center"><a href="../media/videos/video-20261224-153150.mp4"><img src="../media/images/video-first-sweep.png" alt="Mission 2: First Sweep"></a><br><sub>▶ Mission 2: First Sweep</sub></td>
+</tr>
+</table>
+
+**No second chances.** No campaign mission gives armor: a blast that reaches the operator ends
+the attempt. Armor is still a rule (`MissionRules.Armor`), but only quick missions offer it. In
+the code, mission 4 is `BareHands`, its older name, because the save files use it.
+
 ## Scenery
 
 Each mission happens somewhere: a village, a depot, a night road. `SceneryArt` draws the margins
@@ -36,6 +51,14 @@ the same dark plate, so they read the same everywhere.
 Scenery never touches the rules, and it does not use the generator's random numbers. A test pins
 the step goals of all 12 maps (`The_campaign_maps_never_change_by_accident`). In quick missions,
 the map number also picks the scenery.
+
+<table>
+<tr>
+<td align="center"><img src="../media/images/village.png" alt="First Sweep: a village"><br><sub>First Sweep: a village</sub></td>
+<td align="center"><img src="../media/images/night-watch.png" alt="Night Watch: lit windows"><br><sub>Night Watch: lit windows</sub></td>
+<td align="center"><img src="../media/images/safe-route.png" alt="The Safe Route: the border valley"><br><sub>The Safe Route: the border valley</sub></td>
+</tr>
+</table>
 
 ## Stars and unlocking
 
@@ -48,6 +71,13 @@ Example: the solver crosses Boot Camp in 21 steps and no scans, so the goals are
 
 Only a win unlocks; stars never block the way. They are for whoever wants to come back.
 
+<table>
+<tr>
+<td align="center"><img src="../media/images/result.png" alt="Result: the three stars"><br><sub>Result: the three stars</sub></td>
+<td align="center"><img src="../media/images/quick-mission.png" alt="Quick mission"><br><sub>Quick mission</sub></td>
+</tr>
+</table>
+
 ## Balance by simulation
 
 Three bots play each mission. They differ in what a person would differ in: the weak one reads
@@ -56,10 +86,10 @@ Win rate in 400 attempts:
 
 | Mission | Weak | Medium | Strong |
 |---|---|---|---|
-| Boot Camp | 100% | 100% | 100% |
-| First Sweep | 100% | 100% | 100% |
-| Old Town | 99% | 99% | 100% |
-| Bare Hands | 85% | 89% | 95% |
+| Boot Camp | 90% | 98% | 99% |
+| First Sweep | 94% | 92% | 96% |
+| Old Town | 79% | 90% | 96% |
+| Side by Side | 85% | 89% | 95% |
 | Loose Ground | 46% | 82% | 93% |
 | Chain Reaction | 77% | 90% | 93% |
 | Checkpoints | 77% | 80% | 87% |
@@ -73,7 +103,7 @@ How to read it:
 
 - The solver, which never slips, wins every mission with three stars
   (`The_solver_wins_every_mission_with_every_star`). Difficulty comes from mistakes, not luck.
-- The weak bot fails the late missions because it cannot compare two numbers. Bare Hands is
+- The weak bot fails the late missions because it cannot compare two numbers. Side by Side is
   where the briefing teaches that, one mission before it becomes necessary.
 - Night Watch is harder for people than the table says: the bots remember every number.
 - The bots do not set off unstable ground on purpose. A person who does has an extra tool.

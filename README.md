@@ -21,8 +21,9 @@ why it is built this way.
 - **Limited scanner:** each charge reveals what one nearby square hides.
 - **Unstable ground:** holds one crossing. The second one, or a scan, sets it off, and the
   blast spreads to mines and unstable ground next to it. Craters block the way.
-- **Campaign:** 12 missions, each with a new idea: ruins, no armor, chain reactions,
-  checkpoints, supply crates, a weak scanner, night and a step limit.
+- **Campaign:** 12 missions, each with a new idea: ruins, unstable ground, chain
+  reactions, checkpoints, supply crates, a weak scanner, night and a step limit. There is no
+  second chance: setting off a mine ends the attempt.
 - **Stars:** arrive, take a short route and use few scans.
 - **Quick mission:** field size, mines, charges, unstable ground, armor and a map number to
   share with a friend.
@@ -30,6 +31,35 @@ why it is built this way.
   fullscreen, 4 color themes and a switch for motion effects.
 - **No image or sound files:** art is primitive shapes, the icon is drawn by a script, and
   effects and music are synthesized in code.
+
+## Screenshots
+
+<table>
+<tr>
+<td align="center"><img src="docs/media/images/main-menu.png" alt="Main menu"><br><sub>Main menu</sub></td>
+<td align="center"><img src="docs/media/images/village.png" alt="First Sweep: the village road"><br><sub>First Sweep: the village road</sub></td>
+<td align="center"><img src="docs/media/images/campaign.png" alt="Campaign"><br><sub>Campaign</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/images/night-watch.png" alt="Night Watch: far numbers go dark"><br><sub>Night Watch: far numbers go dark</sub></td>
+<td align="center"><img src="docs/media/images/chain-after.png" alt="Chain reaction: four craters from one scan"><br><sub>Chain reaction: four craters from one scan</sub></td>
+<td align="center"><img src="docs/media/images/mission-failed.png" alt="One mistake ends the mission"><br><sub>One mistake ends the mission</sub></td>
+</tr>
+</table>
+
+## Videos
+
+> **Note:** the videos have no sound, because the recorder of the game (F3) captures only the picture.
+
+Click an image to open the video.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261224-153114.mp4"><img src="docs/media/images/video-boot-camp.png" alt="Mission 1: Boot Camp"></a><br><sub>▶ Mission 1: Boot Camp</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-153150.mp4"><img src="docs/media/images/video-first-sweep.png" alt="Mission 2: First Sweep"></a><br><sub>▶ Mission 2: First Sweep</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-153225.mp4"><img src="docs/media/images/video-old-town.png" alt="Mission 3: Old Town"></a><br><sub>▶ Mission 3: Old Town</sub></td>
+</tr>
+</table>
 
 ## Requirements
 

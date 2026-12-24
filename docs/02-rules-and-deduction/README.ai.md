@@ -7,3 +7,5 @@
 `OperatorBot` plans per `Revision`: walk a proved route to a target if one exists; otherwise choose the cheapest of "steps to a proved hidden square + hopeful distance to the target" and "steps to a scan position + hopeful distance + scan cost"; otherwise guess (if the profile allows) or give up. Distances come from `RouteMap` (Dijkstra).
 
 `MapGenerator.Generate(rules, seed)`: shuffle and place checkpoints, supplies, ruins, unstable ground and mines (none within king distance 1 of the start), reject fields without any route, then require `BotProfile.Solver` (no slips, no guesses) to win under the real rules without the step limit. After 60 failures it keeps 85% of mines and ruins. Solver steps and scans define star goals and the step limit in `MissionMap`. The no-guess guarantee applies from the start of the mission only. `BriefingScene` runs the generation in a background task.
+
+Illustrations in `docs/media/`: images/scanner-aim.png (scanner range), images/chain-before.png and images/chain-after.png (one scan sets off three unstable squares and a mine, leaving four craters), videos/video-20261224-153225.mp4 (mission 3, Old Town, won).

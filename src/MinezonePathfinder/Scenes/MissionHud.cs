@@ -9,7 +9,7 @@ using MinezonePathfinder.Rendering;
 namespace MinezonePathfinder.Scenes;
 
 /// <summary>
-/// The bar above the board: mission, scanner charges (also a button for the mouse), armor, mines
+/// The bar above the board: mission, scanner charges (also a button for the mouse), armor (if any), mines
 /// left, checkpoints and steps.
 /// </summary>
 public static class MissionHud
@@ -47,12 +47,19 @@ public static class MissionHud
         renderer.DrawRectOutline(ScannerButton, scannerInHand ? theme.Accent : theme.Line, 2);
         DrawColumn(renderer, ScannerButton.Center.X, text.Get("hud.scans"), Number(mission.ScansLeft), scanColor);
 
-        DrawColumn(renderer, 700f, text.Get("hud.armor"), Number(mission.ArmorLeft), mission.ArmorLeft > 0 ? theme.Text : theme.TextDim);
-        DrawColumn(renderer, 840f, text.Get("hud.mines"), Number(mission.LiveMines - mission.MarkedMines), theme.Text);
+        // Only quick missions can have armor; without it, the other columns move left.
+        var x = 700f;
+        if (mission.Rules.Armor > 0)
+        {
+            DrawColumn(renderer, x, text.Get("hud.armor"), Number(mission.ArmorLeft), mission.ArmorLeft > 0 ? theme.Text : theme.TextDim);
+            x += ColumnWidth;
+        }
+
+        DrawColumn(renderer, x, text.Get("hud.mines"), Number(mission.LiveMines - mission.MarkedMines), theme.Text);
         if (mission.Rules.Checkpoints > 0)
         {
             var left = mission.Targets.Count == 1 && mission.Targets[0] == mission.Map.Field.Goal ? 0 : mission.Targets.Count;
-            DrawColumn(renderer, 980f, text.Get("hud.checkpoints"), Number(left), left == 0 ? theme.Good : theme.Text);
+            DrawColumn(renderer, x + ColumnWidth, text.Get("hud.checkpoints"), Number(left), left == 0 ? theme.Good : theme.Text);
         }
 
         if (mission.Map.StepLimit is { } limit)

@@ -96,6 +96,13 @@ its own `Update`.
 2. Add a method to `Scenes/GameServices.cs` that changes, applies and saves it.
 3. Add a row to `Scenes/OptionsScene.cs` and its label to the text table.
 
+<table>
+<tr>
+<td align="center"><img src="../media/images/options.png" alt="Options"><br><sub>Options</sub></td>
+<td align="center"><img src="../media/images/how-to-play.png" alt="How to play"><br><sub>How to play</sub></td>
+</tr>
+</table>
+
 ## Add a sound effect
 
 1. Add a value to `SoundCue` in `Audio/AudioService.cs`.
@@ -114,6 +121,15 @@ Both work in Debug and Release builds.
 - **F2** saves a 1280x720 PNG to `Pictures/Minezone Pathfinder/`.
 - **F3** starts and stops an MP4 recording (H.264, 60 fps) in `Videos/Minezone Pathfinder/`. A
   blinking red dot shows on the window, not in the video.
+
+An example of each:
+
+<table>
+<tr>
+<td align="center"><img src="../media/images/main-menu.png" alt="Screenshot of the main menu"><br><sub>Screenshot of the main menu</sub></td>
+<td align="center"><a href="../media/videos/video-20261224-153114.mp4"><img src="../media/images/video-boot-camp.png" alt="Recording of mission 1"></a><br><sub>▶ Recording of mission 1</sub></td>
+</tr>
+</table>
 
 Where those folders do not exist, the files go to the home folder. Recording needs
 [ffmpeg](https://ffmpeg.org) on the `PATH` (on Windows: `winget install Gyan.FFmpeg`, then

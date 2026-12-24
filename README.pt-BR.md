@@ -21,8 +21,9 @@ foi feito assim.
 - **Scanner limitado:** cada carga revela o que uma casa próxima esconde.
 - **Área instável:** aguenta uma travessia. A segunda, ou uma varredura, a detona, e a explosão se
   espalha para minas e áreas instáveis vizinhas. Crateras bloqueiam o caminho.
-- **Campanha:** 12 missões, cada uma com uma ideia nova: ruínas, sem blindagem, reações em
-  cadeia, pontos de controle, caixas de suprimentos, scanner fraco, noite e limite de passos.
+- **Campanha:** 12 missões, cada uma com uma ideia nova: ruínas, área instável,
+  reações em cadeia, pontos de controle, caixas de suprimentos, scanner fraco, noite e limite de
+  passos. Não há segunda chance: detonar uma mina encerra a tentativa.
 - **Estrelas:** chegar, fazer uma rota curta e usar poucas varreduras.
 - **Missão rápida:** tamanho do campo, minas, cargas, área instável, blindagem e um número de mapa
   para compartilhar.
@@ -30,6 +31,37 @@ foi feito assim.
   cheia, 4 temas de cores e um interruptor para efeitos de movimento.
 - **Sem arquivos de imagem ou som:** a arte usa formas primitivas, o ícone é desenhado por um
   script, e os efeitos e a música são sintetizados em código.
+
+## Capturas de tela
+
+As imagens e os vídeos mostram o jogo em inglês.
+
+<table>
+<tr>
+<td align="center"><img src="docs/media/images/main-menu.png" alt="Menu principal"><br><sub>Menu principal</sub></td>
+<td align="center"><img src="docs/media/images/village.png" alt="Primeira Varredura: a estrada da vila"><br><sub>Primeira Varredura: a estrada da vila</sub></td>
+<td align="center"><img src="docs/media/images/campaign.png" alt="Campanha"><br><sub>Campanha</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/media/images/night-watch.png" alt="Vigília Noturna: números distantes somem"><br><sub>Vigília Noturna: números distantes somem</sub></td>
+<td align="center"><img src="docs/media/images/chain-after.png" alt="Reação em cadeia: quatro crateras com uma varredura"><br><sub>Reação em cadeia: quatro crateras com uma varredura</sub></td>
+<td align="center"><img src="docs/media/images/mission-failed.png" alt="Um erro encerra a missão"><br><sub>Um erro encerra a missão</sub></td>
+</tr>
+</table>
+
+## Vídeos
+
+> **Observação:** os vídeos não têm som, porque o gravador do jogo (F3) captura só a imagem.
+
+Clique em uma imagem para abrir o vídeo.
+
+<table>
+<tr>
+<td align="center"><a href="docs/media/videos/video-20261224-153114.mp4"><img src="docs/media/images/video-boot-camp.png" alt="Missão 1: Treinamento"></a><br><sub>▶ Missão 1: Treinamento</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-153150.mp4"><img src="docs/media/images/video-first-sweep.png" alt="Missão 2: Primeira Varredura"></a><br><sub>▶ Missão 2: Primeira Varredura</sub></td>
+<td align="center"><a href="docs/media/videos/video-20261224-153225.mp4"><img src="docs/media/images/video-old-town.png" alt="Missão 3: Cidade Velha"></a><br><sub>▶ Missão 3: Cidade Velha</sub></td>
+</tr>
+</table>
 
 ## Requisitos
 

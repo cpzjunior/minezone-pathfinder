@@ -22,6 +22,13 @@ distance*: `max(|dx|, |dy|)`. So a scanner with range 3 covers a 7 x 7 area.
 **Opening a zero.** If no mine is around, the neighbors are safe and open by themselves, and so
 on. It is a flood fill with a queue (`Mission.Open`).
 
+<table>
+<tr>
+<td align="center"><img src="../media/images/scanner-aim.png" alt="Scanner in hand: the tinted area is its range"><br><sub>Scanner in hand: the tinted area is its range</sub></td>
+<td align="center"><a href="../media/videos/video-20261224-153225.mp4"><img src="../media/images/video-old-town.png" alt="Mission 3: reading numbers and scanning"></a><br><sub>▶ Mission 3: reading numbers and scanning</sub></td>
+</tr>
+</table>
+
 ## Unstable ground and chain reactions
 
 An unstable square never hides a mine. The first crossing cracks it; the second one, or a
@@ -42,6 +49,15 @@ after:   S . . . o o o . .     o = crater
 
 One charge removed a mine and opened everything around, but left a wall of craters. That is the
 trade: information and safety now, fewer routes later.
+
+The same thing in the game. The scan at the top right set off three unstable squares and a mine:
+
+<table>
+<tr>
+<td align="center"><img src="../media/images/chain-before.png" alt="Before the scan"><br><sub>Before the scan</sub></td>
+<td align="center"><img src="../media/images/chain-after.png" alt="After it: four craters and open ground"><br><sub>After it: four craters and open ground</sub></td>
+</tr>
+</table>
 
 Because craters only take squares away, a closed route never opens again. So after each change
 `RouteExists` searches from the operator to every target, and the mission ends at once with

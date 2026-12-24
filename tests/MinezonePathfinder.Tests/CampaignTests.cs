@@ -122,7 +122,28 @@ public class MissionCatalogTests
         Assert.Contains(rules, r => r.Supplies > 0);
         Assert.Contains(rules, r => r.VisionRadius > 0);
         Assert.Contains(rules, r => r.RationFactor > 0f);
-        Assert.All(rules, r => Assert.Equal(r.Armor > 0, Array.IndexOf(rules, r) < 3));
+    }
+
+    [Fact]
+    public void Stepping_on_a_mine_ends_any_campaign_mission()
+    {
+        foreach (var (id, map) in Maps.Value)
+        {
+            Assert.Equal(0, map.Rules.Armor);
+
+            // Walk blindly to the closest mine through ground without mines.
+            var field = map.Field;
+            var mission = new Mission(map with { Rules = map.Rules with { RationFactor = 0f } }, new Core.Events.EventBus());
+            var ways = RouteMap.From(field.Size, field.Start, cell =>
+                field.HasMine(cell) ? 1000 : field.GroundAt(cell) == Core.Board.Ground.Soil ? 1 : null);
+            var mine = field.Size.All().Where(field.HasMine).MinBy(ways.CostTo);
+            foreach (var step in ways.PathTo(mine))
+            {
+                mission.Execute(MissionCommand.Move(step));
+            }
+
+            Assert.True(mission.Result?.Cause == EndCause.Explosion, $"{id} survived a mine.");
+        }
     }
 
     [Fact]
@@ -130,7 +151,7 @@ public class MissionCatalogTests
     {
         double WinRate(MissionId id, BotProfile bot) => BalanceSimulator.Measure(Maps.Value[id], bot, 60).WinRate;
 
-        Assert.True(WinRate(MissionId.BootCamp, BotProfile.Weak) >= 0.95);
+        Assert.True(WinRate(MissionId.BootCamp, BotProfile.Weak) >= 0.8);
         Assert.InRange(WinRate(MissionId.SafeRoute, BotProfile.Strong), 0.5, 0.92);
         Assert.True(WinRate(MissionId.SafeRoute, BotProfile.Weak) < WinRate(MissionId.SafeRoute, BotProfile.Strong));
     }

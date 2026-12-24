@@ -95,6 +95,13 @@ A troca acontece no início do próximo update, então uma cena pode pedi-la no 
 2. Adicione um método a `Scenes/GameServices.cs` que a altere, aplique e salve.
 3. Adicione uma linha a `Scenes/OptionsScene.cs` e o rótulo à tabela de textos.
 
+<table>
+<tr>
+<td align="center"><img src="../media/images/options.png" alt="Opções"><br><sub>Opções</sub></td>
+<td align="center"><img src="../media/images/how-to-play.png" alt="Como jogar"><br><sub>Como jogar</sub></td>
+</tr>
+</table>
+
 ## Adicionar um efeito sonoro
 
 1. Adicione um valor a `SoundCue` em `Audio/AudioService.cs`.
@@ -113,6 +120,15 @@ Ambos funcionam em builds Debug e Release.
 - **F2** salva um PNG de 1280x720 em `Imagens/Minezone Pathfinder/`.
 - **F3** inicia e para uma gravação MP4 (H.264, 60 fps) em `Vídeos/Minezone Pathfinder/`. Um ponto
   vermelho pisca na janela, mas não no vídeo.
+
+Um exemplo de cada:
+
+<table>
+<tr>
+<td align="center"><img src="../media/images/main-menu.png" alt="Captura do menu principal"><br><sub>Captura do menu principal</sub></td>
+<td align="center"><a href="../media/videos/video-20261224-153114.mp4"><img src="../media/images/video-boot-camp.png" alt="Gravação da missão 1"></a><br><sub>▶ Gravação da missão 1</sub></td>
+</tr>
+</table>
 
 Onde essas pastas não existem, os arquivos vão para a pasta pessoal. A gravação precisa do
 [ffmpeg](https://ffmpeg.org) no `PATH` (no Windows: `winget install Gyan.FFmpeg`, depois reabra o
