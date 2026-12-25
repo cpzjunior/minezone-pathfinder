@@ -1,7 +1,7 @@
 | 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
 |---|---|---|
 
-# Minezone Pathfinder
+# Minezone Pathfinder: Creating the Safe Route
 
 A guerra acabou, mas as minas continuam lá. Leia os números, use um scanner limitado e marque
 uma rota segura pelo campo. Um jogo de lógica e estratégia inspirado em Campo Minado, feito com
@@ -115,7 +115,7 @@ anuláveis e **documentação XML obrigatória** em todo membro público.
 
 ## Release
 
-`scripts/publish.ps1` roda os testes e gera um zip independente por sistema em
+`scripts/publish.ps1` roda os testes e gera um pacote independente por sistema em
 `artifacts/release/<version>/` ([detalhes](docs/03-how-to/README.pt-BR.md#publicar-uma-release)).
 
 ## Contribuição e licença

@@ -1,7 +1,7 @@
 | 🇺🇸 [en](README.md) | 🇧🇷 [pt-BR](README.pt-BR.md) | 🤖 [ai](README.ai.md) |
 |---|---|---|
 
-# Minezone Pathfinder
+# Minezone Pathfinder: Creating the Safe Route
 
 The war is over, but the mines are still there. Read the numbers, use a limited scanner and
 mark a safe route across the field. A logic and strategy game inspired by Minesweeper, built
@@ -113,7 +113,7 @@ and **mandatory XML documentation** for every public member.
 
 ## Release
 
-`scripts/publish.ps1` runs the tests and builds a self-contained zip per system in
+`scripts/publish.ps1` runs the tests and builds a self-contained package per system in
 `artifacts/release/<version>/` ([details](docs/03-how-to/README.md#publish-a-release)).
 
 ## Contributing and license
