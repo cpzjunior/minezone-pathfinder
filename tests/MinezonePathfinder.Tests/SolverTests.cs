@@ -79,7 +79,7 @@ public class MapGeneratorTests
         var rules = new QuickMissionSettings().ToRules();
 
         var first = MapGenerator.Generate(rules, 42);
-        var second = MapGenerator.Generate(rules, 42);
+        var second = MapGenerator.Search(rules, 42).Last()!;
         var other = MapGenerator.Generate(rules, 43);
 
         Assert.Equal(Mines(first), Mines(second));

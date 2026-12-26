@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using MinezonePathfinder.Core.Board;
 using MinezonePathfinder.Core.Controllers;
@@ -13,30 +12,26 @@ namespace MinezonePathfinder.Input;
 /// </summary>
 public sealed class MouseController : IMissionController
 {
-    private const float StepSeconds = 0.07f;
-
     private readonly InputState _input;
     private readonly AimState _aim;
     private readonly Func<Vector2, Cell?> _cellUnder;
     private readonly Rectangle _scannerButton;
-    private readonly Queue<Cell> _walk = new();
-    private float _stepTimer;
+    private readonly WalkQueue _walk;
 
     /// <summary>Creates the controller.</summary>
     /// <param name="input">Shared input snapshot.</param>
     /// <param name="aim">Shared aim.</param>
+    /// <param name="walk">Shared walk.</param>
     /// <param name="cellUnder">Turns a screen position into a square, or null outside the board.</param>
     /// <param name="scannerButton">Where the scanner button is on screen.</param>
-    public MouseController(InputState input, AimState aim, Func<Vector2, Cell?> cellUnder, Rectangle scannerButton)
+    public MouseController(InputState input, AimState aim, WalkQueue walk, Func<Vector2, Cell?> cellUnder, Rectangle scannerButton)
     {
         _input = input;
         _aim = aim;
+        _walk = walk;
         _cellUnder = cellUnder;
         _scannerButton = scannerButton;
     }
-
-    /// <summary>Forgets the rest of the walk, for example after an explosion.</summary>
-    public void StopWalking() => _walk.Clear();
 
     /// <inheritdoc />
     public MissionCommand NextCommand(IMissionView view, float deltaSeconds)
@@ -53,14 +48,7 @@ public sealed class MouseController : IMissionController
             return Click(view, hovered);
         }
 
-        _stepTimer -= deltaSeconds;
-        if (_walk.Count == 0 || _stepTimer > 0f)
-        {
-            return MissionCommand.None;
-        }
-
-        _stepTimer = StepSeconds;
-        return MissionCommand.Move(_walk.Dequeue());
+        return _walk.Next(deltaSeconds);
     }
 
     private MissionCommand Click(IMissionView view, Cell? hovered)
@@ -93,18 +81,6 @@ public sealed class MouseController : IMissionController
             return command;
         }
 
-        if (cell == view.Operator)
-        {
-            return MissionCommand.None;
-        }
-
-        foreach (var step in Walkway.To(view, cell))
-        {
-            _walk.Enqueue(step);
-        }
-
-        // No way there: ask anyway, so the rules refuse it and the player hears why.
-        _stepTimer = StepSeconds;
-        return MissionCommand.Move(_walk.Count > 0 ? _walk.Dequeue() : cell);
+        return cell == view.Operator ? MissionCommand.None : _walk.Start(view, cell);
     }
 }

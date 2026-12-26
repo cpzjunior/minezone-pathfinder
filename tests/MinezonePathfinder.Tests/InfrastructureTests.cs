@@ -153,10 +153,16 @@ public class LocalizationTests
             data.Add(key, GameInfo.VirtualWidth - HowToPlayScene.TextLeft - 10f, HowToPlayScene.TextScale);
         }
 
-        foreach (var key in Enum.GetValues<InputDevice>().Select(MissionScene.HelpKey).Concat(new[] { "help.aimScanner", "help.aimFlag" }))
+        foreach (var key in Enum.GetValues<InputDevice>().Select(MissionScene.HelpKey).Concat(new[] { "help.aimScanner", "help.aimScanner.touch", "help.aimFlag", "help.aimFlag.touch" }))
         {
             data.Add(key, 1260f, MissionScene.HelpScale);
         }
+
+        // On the rules page, the OK button stands at the right of this one.
+        data.Add(MissionScene.HelpKey(InputDevice.Touch), 920f, MissionScene.HelpScale);
+        data.Add("help.againWalk", 1260f, 0.65f);
+        data.Add("help.againScan", 1260f, 0.65f);
+        data.Add("quit.confirm", 640f, 1f);
 
         foreach (var key in new[] { "hud.armor", "hud.mines", "hud.checkpoints", "hud.steps", "hud.rations", "hud.scans" })
         {
@@ -171,9 +177,13 @@ public class LocalizationTests
         foreach (var id in Enum.GetValues<MissionId>())
         {
             data.Add($"mission.{id}", 400f, 0.75f);
+
+            // The narrow campaign list, with "00  " before the name and the stars after it.
+            data.Add($"mission.{id}", 440f - 2f * 58f - 4f * 13f, CampaignScene.TouchRowTextScale);
+            data.Add($"mission.{id}", CampaignScene.TouchPanelTextWidth, CampaignScene.TouchPanelTitleScale);
         }
 
-        foreach (var key in new[] { "quick.seed.help", "quick.help", "menu.hint" })
+        foreach (var key in new[] { "quick.seed.help", "quick.help", "menu.hint", "menu.hint.touch" })
         {
             data.Add(key, 1260f, 0.7f);
         }
@@ -183,7 +193,8 @@ public class LocalizationTests
             data.Add(key, 1260f, 0.65f);
         }
 
-        data.Add("briefing.stars", 1260f, 0.62f);
+        data.Add("briefing.stars", 1260f, BriefingScene.StarsScale);
+        data.Add("briefing.stars", 900f, BriefingScene.TouchStarsScale);
         return data;
     }
 
@@ -212,7 +223,7 @@ public class LocalizationTests
 
                 // Between the title and the three lines of facts there is room for seven lines.
                 var briefing = Lines(story, BriefingScene.TextWidth, BriefingScene.TextScale) + Lines(tip, BriefingScene.TextWidth, BriefingScene.TextScale);
-                var panel = Lines(story, CampaignScene.PanelTextWidth, CampaignScene.PanelTextScale);
+                var panel = Lines(story, CampaignScene.TouchPanelTextWidth, CampaignScene.PanelTextScale);
 
                 Assert.True(briefing <= 7, $"{language.Code}: the briefing of {id} is too long ({briefing} lines).");
                 Assert.True(panel <= 12, $"{language.Code}: the panel text of {id} is too long ({panel} lines).");
@@ -236,8 +247,10 @@ public class JsonFileStoreTests : IDisposable
 
     private string FilePath(string name) => Path.Combine(_directory, name);
 
+    private FileSaves Storage() => new(new SaveFolder(_directory, IsTemporary: false));
+
     private JsonFileStore<GameSettings> SettingsStore() =>
-        new(FilePath("settings.json"), settings => settings.Sanitize(LanguageCatalog.Codes));
+        new(Storage(), "settings.json", settings => settings.Sanitize(LanguageCatalog.Codes));
 
     public void Dispose()
     {
@@ -315,7 +328,7 @@ public class JsonFileStoreTests : IDisposable
     [Fact]
     public void Campaign_round_trip()
     {
-        var store = new JsonFileStore<CampaignProgress>(FilePath("campaign.json"), campaign => campaign.Sanitize());
+        var store = new JsonFileStore<CampaignProgress>(Storage(), "campaign.json", campaign => campaign.Sanitize());
         var campaign = new CampaignProgress();
         campaign.Record(MissionId.BootCamp, new MissionResult(EndCause.RouteOpened, 20, 25, 3, 1, 0));
         store.Save(campaign);
@@ -376,7 +389,7 @@ public class SaveFolderTests : IDisposable
     public void Without_any_place_saves_are_temporary_but_still_work()
     {
         var folder = SaveFolder.Choose(new[] { () => string.Empty }, Place("temporary"));
-        var store = new JsonFileStore<GameSettings>(folder.PathOf("settings.json"));
+        var store = new JsonFileStore<GameSettings>(new FileSaves(folder), "settings.json");
 
         store.Save(new GameSettings { MusicVolume = 10 });
 

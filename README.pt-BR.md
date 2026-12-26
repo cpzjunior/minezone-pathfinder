@@ -65,8 +65,16 @@ Clique em uma imagem para abrir o vídeo.
 
 ## Requisitos
 
-- [SDK do .NET 10](https://dotnet.microsoft.com/download)
-- Windows, Linux ou macOS (MonoGame DesktopGL)
+O jogo de desktop só precisa do [.NET 10 SDK](https://dotnet.microsoft.com/download). As outras
+versões são opcionais:
+
+| Versão | Projeto | MonoGame | O que instalar além do .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/MinezonePathfinder` | DesktopGL 3.8.6.1 | Nada |
+| Navegador | `src/MinezonePathfinder.Web` | WebGL2 3.8.7-preview.1 (uma prévia) | Workload `wasm-tools` |
+| Android 9 ou mais novo | `src/MinezonePathfinder.Android` | Android 3.8.6.1 | Workload `android`, Android SDK e um JDK |
+
+Os comandos estão em [Gerar as versões de navegador e Android](docs/03-how-to/README.pt-BR.md#gerar-as-versões-de-navegador-e-android).
 
 ## Executar
 
@@ -82,16 +90,20 @@ gera as fontes.
 
 Todos os dispositivos funcionam ao mesmo tempo.
 
-| | Teclado | Mouse | Controle |
-|---|---|---|---|
-| Andar | Setas ou WASD | Clique esquerdo numa casa | Analógico esquerdo ou direcional |
-| Varrer | E, mirar, Enter | Clique do meio, ou botão SCANNER e clique esquerdo | X, mirar, A |
-| Bandeira | F, mirar, Enter | Clique direito | Y, mirar, A |
-| Guardar a ferramenta | Esc | — | B |
-| Pausa | Esc ou P | — | Start |
-| Tela cheia | F11 ou Alt+Enter | — | — |
-| Captura de tela | F2 | — | — |
-| Gravar vídeo (precisa do ffmpeg) | F3 | — | — |
+| | Teclado | Mouse | Controle | Toque |
+|---|---|---|---|---|
+| Andar | Setas ou WASD | Clique esquerdo numa casa | Analógico esquerdo ou direcional | Toque em uma casa |
+| Varrer | E, mirar, Enter | Clique do meio, ou botão SCANNER e clique esquerdo | X, mirar, A | Botão do scanner e dois toques na casa |
+| Bandeira | F, mirar, Enter | Clique direito | Y, mirar, A | Botão da bandeira e um toque em cada casa |
+| Guardar a ferramenta | Esc | — | B | Toque no botão dela de novo |
+| Pausa | Esc ou P | — | Start | Botão no canto |
+| Tela cheia | F11 ou Alt+Enter | — | — | — |
+| Captura de tela | F2 | — | — | — |
+| Gravar vídeo (precisa do ffmpeg) | F3 | — | — | — |
+
+Com o dedo, um toque anda na hora pelo terreno conhecido, mas uma casa que pode explodir exige **dois toques**: o
+primeiro só a marca, e deslizar o dedo corrige a escolha. Os menus têm um direcional, um **OK** e um **X**
+(voltar) na tela.
 
 Um número conta as minas nas 8 casas em volta. Uma casa sem número não tem nenhuma, então as
 vizinhas se abrem sozinhas. Ruínas, áreas instáveis, caixas, pontos de controle e o destino nunca

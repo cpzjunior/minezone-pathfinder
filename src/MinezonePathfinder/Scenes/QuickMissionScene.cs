@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using MinezonePathfinder.Rendering;
 using MinezonePathfinder.Settings;
 using MinezonePathfinder.UI;
@@ -11,6 +12,7 @@ public sealed class QuickMissionScene : Scene
     private readonly IScene _back;
     private readonly Menu _menu;
     private readonly TextInputItem _seed;
+    private Task<string?>? _seedQuestion;
     private float _time;
 
     /// <summary>Builds the menu.</summary>
@@ -23,7 +25,7 @@ public sealed class QuickMissionScene : Scene
         var quick = services.Settings.QuickMission;
         _seed = new TextInputItem(() => Text.Get("quick.seed"), quick.Seed, QuickMissionSettings.MaxSeedDigits, char.IsAsciiDigit);
 
-        _menu = new Menu { Top = 160f, Width = 860f, RowHeight = 54f, TextScale = 0.9f, OnBack = GoBack }
+        _menu = new Menu { Top = 160f, Width = 860f, RowHeight = 54f, TextScale = 0.9f, OnBack = GoBack, OnTextFieldTapped = AskSeed }
             .Add(new ButtonItem(() => Text.Get("quick.start"), Start))
             .Add(new ChoiceItem<FieldSize>(() => Text.Get("quick.size"), Enum.GetValues<FieldSize>(), () => quick.Size, value => quick.Size = value, value => Text.Get($"size.{value}")))
             .Add(AmountItem("quick.mines", () => quick.Mines, value => quick.Mines = value))
@@ -48,6 +50,13 @@ public sealed class QuickMissionScene : Scene
         _time += deltaSeconds;
         Services.Backdrop.Update(deltaSeconds);
         _seed.ShowCursor = _menu.Selected == _seed && _time % 1f < 0.5f;
+        if (_seedQuestion is not null)
+        {
+            // The on-screen keyboard covers the game: wait for its answer.
+            ReadSeedAnswer();
+            return;
+        }
+
         _menu.Update(Input, Services.Audio);
     }
 
@@ -58,11 +67,31 @@ public sealed class QuickMissionScene : Scene
         ScreenDrawing.DrawTitle(renderer, Text.Get("quick.title"), 50f);
         _menu.Draw(renderer);
         ScreenDrawing.DrawFooter(renderer, Text.Get(_menu.Selected == _seed ? "quick.seed.help" : "quick.help"), 620f);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     private ChoiceItem<Amount> AmountItem(string key, Func<Amount> get, Action<Amount> set) =>
         new(() => Text.Get(key), Enum.GetValues<Amount>(), get, set, value => Text.Get($"{key}.{value}"));
+
+    /// <summary>Opens the on-screen keyboard, on systems that have one.</summary>
+    private void AskSeed() => _seedQuestion = Services.Platform.AskTextAsync(Text.Get("quick.seed"), _seed.Text);
+
+    /// <summary>Takes the answer of the on-screen keyboard once it arrives. The field drops what is not a digit.</summary>
+    private void ReadSeedAnswer()
+    {
+        if (_seedQuestion is not { IsCompleted: true } question)
+        {
+            return;
+        }
+
+        _seedQuestion = null;
+
+        // Null: cancelled. A failed question changes nothing either.
+        if (question.IsCompletedSuccessfully && question.Result is { } seed)
+        {
+            _seed.Replace(seed);
+        }
+    }
 
     private void Start()
     {

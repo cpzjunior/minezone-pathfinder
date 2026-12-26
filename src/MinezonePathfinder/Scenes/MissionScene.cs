@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using MinezonePathfinder.Audio;
 using MinezonePathfinder.Core.Board;
@@ -33,7 +34,9 @@ public sealed class MissionScene : Scene
     private readonly SceneryArt _surroundings;
     private readonly AimState _aim = new();
     private readonly ButtonController _buttons;
+    private readonly WalkQueue _walk = new();
     private readonly MouseController _mouse;
+    private readonly TouchController _fingers;
     private readonly Menu _pauseMenu;
     private readonly BoardEffects _effects = new();
     private readonly List<IDisposable> _subscriptions = new();
@@ -60,7 +63,8 @@ public sealed class MissionScene : Scene
         _surroundings = new SceneryArt(setup.Scenery, _layout, map.Field, GameInfo.VirtualWidth, setup.Seed);
         _operatorPosition = _layout.CenterOf(_mission.Operator);
         _buttons = new ButtonController(Input, _aim);
-        _mouse = new MouseController(Input, _aim, _layout.CellAt, MissionHud.ScannerButton);
+        _mouse = new MouseController(Input, _aim, _walk, _layout.CellAt, MissionHud.ScannerButton);
+        _fingers = new TouchController(() => Input.Touches, _aim, _walk, _layout.CellAt, MissionHud.ScannerButton);
 
         _pauseMenu = new Menu { Top = 300f, OnBack = Resume }
             .Add(new ButtonItem(() => Text.Get("pause.resume"), Resume))
@@ -185,12 +189,9 @@ public sealed class MissionScene : Scene
             return;
         }
 
-        if (Input.Pause)
+        if (Input.Pause || Input.Touches.Any(touch => touch.Started && TouchLayout.IsOnPause(touch.Position)))
         {
-            _paused = true;
-            _mouse.StopWalking();
-            _pauseMenu.Select(0);
-            Services.Audio.Play(SoundCue.MenuBack);
+            Pause();
             return;
         }
 
@@ -203,21 +204,42 @@ public sealed class MissionScene : Scene
         var command = _buttons.NextCommand(_mission, deltaSeconds);
         if (command.Kind != CommandKind.None)
         {
-            _mouse.StopWalking();
+            _walk.Clear();
+            _aim.Unchoose();
         }
         else
         {
-            command = _mouse.NextCommand(_mission, deltaSeconds);
+            command = Input.UsingTouch ? _fingers.NextCommand(_mission, deltaSeconds) : _mouse.NextCommand(_mission, deltaSeconds);
         }
 
         _mission.Execute(command);
+    }
+
+    /// <summary>Opens the pause menu, unless it is already open or the mission is over.</summary>
+    public void Pause()
+    {
+        if (_paused || _mission.Phase == MissionPhase.Over)
+        {
+            return;
+        }
+
+        _paused = true;
+        _walk.Clear();
+        _aim.Unchoose();
+        _pauseMenu.Select(0);
+        Services.Audio.Play(SoundCue.MenuBack);
     }
 
     /// <inheritdoc />
     public override void Draw(Renderer renderer)
     {
         DrawBoard(renderer);
-        MissionHud.Draw(renderer, Text, _mission, _setup, _aim.Tool == AimTool.Scanner);
+        MissionHud.Draw(renderer, Text, _mission, _setup, _aim.Tool == AimTool.Scanner, Input.UsingTouch);
+        if (Input.UsingTouch && _mission.Phase != MissionPhase.Over)
+        {
+            DrawTouchButtons(renderer);
+        }
+
         if (!_paused)
         {
             DrawMessageLine(renderer);
@@ -277,6 +299,12 @@ public sealed class MissionScene : Scene
             return;
         }
 
+        if (_aim.Chosen is { } chosen)
+        {
+            DrawChosen(renderer, chosen);
+            return;
+        }
+
         if (!_aim.IsActive)
         {
             if (Input.LastDevice == InputDevice.Mouse && _layout.CellAt(Input.MousePosition) is { } hovered)
@@ -303,10 +331,56 @@ public sealed class MissionScene : Scene
         BoardArt.DrawReticle(renderer, _layout.RectOf(_aim.Cell), color);
     }
 
+    /// <summary>
+    /// The square waiting for a second tap. Its row and column light up too, so it can be told
+    /// which one it is even with a finger on top of it.
+    /// </summary>
+    private void DrawChosen(Renderer renderer, Cell cell)
+    {
+        var area = _layout.RectOf(cell);
+        var color = _aim.Tool == AimTool.Scanner ? new Color(255, 230, 90) : new Color(255, 150, 60);
+        renderer.FillRect(new Rectangle(_layout.Bounds.X, area.Y, _layout.Bounds.Width, area.Height), color * 0.12f);
+        renderer.FillRect(new Rectangle(area.X, _layout.Bounds.Y, area.Width, _layout.Bounds.Height), color * 0.12f);
+        renderer.FillRect(area, color * (0.25f + 0.15f * MathF.Sin(_time * 7f)));
+        BoardArt.DrawReticle(renderer, area, color);
+    }
+
+    /// <summary>The tools beside the board and the pause button; the tool in hand is lit.</summary>
+    private void DrawTouchButtons(Renderer renderer)
+    {
+        var theme = renderer.Theme;
+        foreach (var (tool, center) in new[] { (AimTool.Scanner, TouchLayout.Scanner), (AimTool.Flag, TouchLayout.Flag) })
+        {
+            var isInHand = _aim.Tool == tool;
+            renderer.FillCircle(center, TouchLayout.ToolRadius, isInHand ? theme.Accent : theme.Line);
+            renderer.FillCircle(center, TouchLayout.ToolRadius - 4f, theme.Panel);
+        }
+
+        var color = _mission.ScansLeft > 0 ? theme.Accent : theme.TextDim * 0.5f;
+        renderer.DrawRing(TouchLayout.Scanner, 21f, 4f, color);
+        renderer.DrawRing(TouchLayout.Scanner, 11f, 3f, color);
+        renderer.FillCircle(TouchLayout.Scanner, 4f, color);
+        BoardArt.DrawFlag(renderer, TouchLayout.Flag, 19f);
+
+        // The pole is dark, for the soil; over the button it needs light.
+        renderer.FillRect(TouchLayout.Flag.X - 19f * 0.45f, TouchLayout.Flag.Y - 19f, 3f, 38f, theme.Text);
+
+        renderer.FillCircle(TouchLayout.Pause, TouchLayout.PauseRadius, theme.Line);
+        renderer.FillRect(TouchLayout.Pause.X - 10f, TouchLayout.Pause.Y - 11f, 7f, 22f, theme.Text);
+        renderer.FillRect(TouchLayout.Pause.X + 3f, TouchLayout.Pause.Y - 11f, 7f, 22f, theme.Text);
+    }
+
     /// <summary>The line under the board: the last message, or the controls.</summary>
     private void DrawMessageLine(Renderer renderer)
     {
         var position = new Vector2(640f, BoardLayout.MessageTop);
+        if (_aim.Chosen is not null)
+        {
+            var again = Text.Get(_aim.Tool == AimTool.Scanner ? "help.againScan" : "help.againWalk");
+            renderer.DrawText(renderer.UiFont, again, position, renderer.Theme.Accent, TextAlign.Center, 0.65f);
+            return;
+        }
+
         if (_messageTimer > 0f)
         {
             renderer.DrawText(renderer.UiFont, _message, position, _messageColor * MathF.Min(1f, _messageTimer * 2f), TextAlign.Center, 0.65f);
@@ -315,11 +389,11 @@ public sealed class MissionScene : Scene
 
         var help = _aim.Tool switch
         {
-            AimTool.Scanner => "help.aimScanner",
-            AimTool.Flag => "help.aimFlag",
-            _ => HelpKey(Input.LastDevice),
+            AimTool.Scanner => Services.Hint("help.aimScanner"),
+            AimTool.Flag => Services.Hint("help.aimFlag"),
+            _ => Text.Get(HelpKey(Input.LastDevice)),
         };
-        renderer.DrawText(renderer.UiFont, Text.Get(help), position, renderer.Theme.TextDim, TextAlign.Center, HelpScale);
+        renderer.DrawText(renderer.UiFont, help, position, renderer.Theme.TextDim, TextAlign.Center, HelpScale);
         if (GameInfo.IsDebugBuild)
         {
             renderer.DrawText(renderer.UiFont, Text.Get("debug.hint"), new Vector2(1272f, 706f), renderer.Theme.TextDim * 0.7f, TextAlign.Right, 0.36f);
@@ -347,7 +421,8 @@ public sealed class MissionScene : Scene
 
     private void OnExploded(ChainExploded chain)
     {
-        _mouse.StopWalking();
+        _walk.Clear();
+        _aim.Unchoose();
         Services.Audio.Play(SoundCue.Explosion, pitch: chain.Blasts.Count > 3 ? -0.4f : 0f);
         foreach (var blast in chain.Blasts)
         {

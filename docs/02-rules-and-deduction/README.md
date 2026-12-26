@@ -117,6 +117,6 @@ possible, whatever the map.
 The guarantee holds **from the start** of the mission. After a mistake, a wasted charge or a
 burned bridge, you may be left with a guess.
 
-The generation runs in a background task while the briefing is on screen (`BriefingScene`).
+The generation advances a little in each frame while the briefing is on screen (`BriefingScene`).
 
 Previous: [1. Architecture](../01-architecture/README.md) · Next: [3. How-to recipes](../03-how-to/README.md)

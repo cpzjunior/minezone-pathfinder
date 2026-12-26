@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#171b12">
+    <title>Minezone Pathfinder: Creating the Safe Route</title>
+    <link rel="icon" href="./favicon.ico">
+    <style>
+        html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: #000; }
+        body { color: #e8ecf4; font: 1rem system-ui, sans-serif; }
+        #game { position: fixed; inset: 0; overflow: hidden; background: #000; }
+
+        /* touch-action: a finger points at a square, it must not scroll or zoom the page. */
+        #canvas { display: block; width: 100%; height: 100%; border: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+
+        .screen { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 1.5rem; padding: 2rem; box-sizing: border-box; background: #171b12; text-align: center; }
+        .screen[hidden] { display: none; }
+        h1 { margin: 0; font-size: clamp(1.6rem, 6vw, 3.5rem); font-weight: 900; letter-spacing: .03em; }
+        .bar { width: min(16rem, 60vw); height: 4px; overflow: hidden; border-radius: 2px; background: #26304a; }
+        .bar::before { content: ""; display: block; width: 35%; height: 100%; background: #e8b54a; animation: slide 1.1s ease-in-out infinite; }
+        @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+        @media (prefers-reduced-motion: reduce) { .bar::before { animation: none; width: 100%; } }
+        button { padding: .7rem 1.4rem; border: 0; border-radius: .5rem; background: #e8b54a; color: #171b12; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+        button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+        #play { width: 5.5rem; height: 5.5rem; padding: 0; border-radius: 50%; }
+        #play svg { display: block; margin: auto; }
+
+        dialog { width: min(22rem, 85vw); box-sizing: border-box; padding: 1.25rem; border: 1px solid #26304a; border-radius: .75rem; background: #141b2b; color: inherit; }
+        dialog::backdrop { background: rgb(0 0 0 / .6); }
+        dialog form { display: grid; gap: .9rem; margin: 0; }
+        dialog h2, dialog p { margin: 0; font-size: 1.1rem; }
+        dialog p:empty { display: none; }
+        dialog input { padding: .7rem; border: 1px solid #45526f; border-radius: .5rem; background: #171b12; color: inherit; font-size: 1.1rem; }
+        dialog div { display: flex; justify-content: flex-end; gap: .75rem; }
+        dialog button[type="button"] { background: #26304a; color: inherit; }
+    </style>
+</head>
+<body>
+    <main id="game">
+        <canvas id="canvas" aria-label="Minezone Pathfinder"></canvas>
+
+        <section id="loading" class="screen" aria-label="Loading">
+            <h1>MINEZONE PATHFINDER</h1>
+            <div id="bar" class="bar" role="status" aria-label="Loading"></div>
+            <!-- An icon, because the game has not read the player's language yet. -->
+            <button id="play" type="button" aria-label="Play" hidden>
+                <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>
+            </button>
+        </section>
+
+        <section id="error" class="screen" role="alert" hidden>
+            <h1>MINEZONE PATHFINDER</h1>
+            <p id="error-message"></p>
+            <button id="reload" type="button" aria-label="Reload">&#8635;</button>
+        </section>
+
+        <!-- MonoGame opens this dialog when the game asks for a text on a phone. -->
+        <dialog id="keyboard">
+            <form>
+                <h2 data-monogame-keyboard-title></h2>
+                <p data-monogame-keyboard-description></p>
+                <input data-monogame-keyboard-input autocomplete="off" enterkeyhint="done">
+                <div>
+                    <button type="button" data-monogame-keyboard-cancel aria-label="Cancel">&#10005;</button>
+                    <button type="submit" aria-label="OK">OK</button>
+                </div>
+            </form>
+        </dialog>
+    </main>
+    <noscript>Minezone Pathfinder needs JavaScript.</noscript>
+
+    <script type="module">
+        const byId = (id) => document.getElementById(id);
+        const game = byId("game");
+        const canvas = byId("canvas");
+        const prefix = "MinezonePathfinder/";
+
+        // What the game asks of the page (see WebPlatform.cs). Storage throws when the browser blocks it.
+        globalThis.minezonePathfinder = {
+            hasTouch: () => matchMedia("(pointer: coarse)").matches,
+            canStore: () => { try { localStorage.setItem(prefix, ""); localStorage.removeItem(prefix); return true; } catch { return false; } },
+            read: (name) => { try { return localStorage.getItem(prefix + name); } catch { return null; } },
+            write: (name, text) => { try { localStorage.setItem(prefix + name, text); return true; } catch { return false; } }
+        };
+
+        function showError(message) {
+            byId("loading").hidden = true;
+            byId("error-message").textContent = message;
+            byId("error").hidden = false;
+        }
+
+        byId("reload").addEventListener("click", () => location.reload());
+
+        // The first click also lets the browser play sound and, on phones, use the whole screen.
+        byId("play").addEventListener("click", async () => {
+            byId("loading").hidden = true;
+            canvas.focus();
+            if (minezonePathfinder.hasTouch()) {
+                try {
+                    await game.requestFullscreen({ navigationUI: "hide" });
+                    await screen.orientation.lock("landscape");
+                }
+                catch { /* iPhones have neither: the game still works, with the browser's bars. */ }
+            }
+        });
+
+        try {
+            const { start } = await import("./_monogame/monogame-web-host.js");
+            start({
+                root: game,
+                canvas,
+                keyboardDialog: byId("keyboard"),
+                onFirstFrame: () => {
+                    byId("bar").hidden = true;
+                    byId("bar").style.display = "none";
+                    byId("play").hidden = false;
+                    byId("play").focus();
+                },
+                onError: ({ stage, code, message }) => showError(`${stage}: ${code} - ${message}`)
+            });
+        }
+        catch (error) {
+            showError(error instanceof Error ? error.message : String(error));
+        }
+    </script>
+</body>
+</html>

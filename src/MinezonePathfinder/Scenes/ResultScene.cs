@@ -103,11 +103,11 @@ public sealed class ResultScene : Scene
         var news = News();
         if (news.Count > 0)
         {
-            renderer.DrawText(font, string.Join("  ·  ", news), new Vector2(640f, 470f), theme.Accent, TextAlign.Center, 0.65f);
+            renderer.DrawText(font, string.Join("  ·  ", news), new Vector2(640f, 470f), theme.Accent, TextAlign.Center, Input.UsingTouch ? 0.55f : 0.65f);
         }
 
         _menu.Draw(renderer);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     /// <summary>The three stars. Each one has its own place, so a missing star shows what to improve.</summary>

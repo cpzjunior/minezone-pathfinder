@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
+using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using MinezonePathfinder.Core.Campaign;
 using MinezonePathfinder.Core.Generation;
@@ -11,8 +11,8 @@ using MinezonePathfinder.UI;
 namespace MinezonePathfinder.Scenes;
 
 /// <summary>
-/// The page before a mission: what is new, the equipment and the star goals. The map is built in
-/// the background meanwhile, so a crowded quick mission never freezes the window.
+/// The page before a mission: what is new, the equipment and the star goals. The map is built
+/// meanwhile, a little in each frame, so a crowded quick mission never freezes the game.
 /// </summary>
 public sealed class BriefingScene : Scene
 {
@@ -22,9 +22,19 @@ public sealed class BriefingScene : Scene
     /// <summary>Text size of the story and of the tip.</summary>
     internal const float TextScale = 0.7f;
 
+    /// <summary>Text size of the star goals.</summary>
+    internal const float StarsScale = 0.62f;
+
+    /// <summary>The same with the buttons for fingers on the screen.</summary>
+    internal const float TouchStarsScale = 0.54f;
+
+    /// <summary>Share of a frame (16.7 ms) spent building the map.</summary>
+    private static readonly TimeSpan BuildTime = TimeSpan.FromMilliseconds(9);
+
+    private readonly IEnumerator<MissionMap?> _search;
     private readonly MissionSetup _setup;
-    private readonly Task<MissionMap> _map;
     private readonly Menu _menu;
+    private MissionMap? _map;
 
     /// <summary>Starts building the map.</summary>
     /// <param name="services">Shared game services.</param>
@@ -33,9 +43,9 @@ public sealed class BriefingScene : Scene
         : base(services)
     {
         _setup = setup;
-        _map = Task.Run(() => MapGenerator.Generate(setup.Rules, setup.Seed));
+        _search = MapGenerator.Search(setup.Rules, setup.Seed).GetEnumerator();
         _menu = new Menu { Top = 560f, RowHeight = 50f, OnBack = GoBack }
-            .Add(new ButtonItem(() => Text.Get(_map.IsCompleted ? "briefing.start" : "briefing.preparing"), Start, enabled: () => _map.IsCompleted))
+            .Add(new ButtonItem(() => Text.Get(_map is null ? "briefing.preparing" : "briefing.start"), Start, enabled: () => _map is not null))
             .Add(new ButtonItem(() => Text.Get("briefing.back"), GoBack));
     }
 
@@ -43,6 +53,7 @@ public sealed class BriefingScene : Scene
     public override void Update(float deltaSeconds)
     {
         Services.Backdrop.Update(deltaSeconds);
+        BuildMap();
         _menu.Update(Input, Services.Audio);
     }
 
@@ -75,14 +86,15 @@ public sealed class BriefingScene : Scene
             y += 28f;
         }
 
-        if (_map.IsCompletedSuccessfully)
+        if (_map is { } map)
         {
-            var map = _map.Result;
-            renderer.DrawText(font, Text.Format("briefing.stars", map.ParSteps, map.ParScans), new Vector2(640f, 510f), theme.Accent, TextAlign.Center, 0.62f);
+            // With a finger, the buttons of the menu stand on both sides of this line.
+            var scale = Input.UsingTouch ? TouchStarsScale : StarsScale;
+            renderer.DrawText(font, Text.Format("briefing.stars", map.ParSteps, map.ParScans), new Vector2(640f, 510f), theme.Accent, TextAlign.Center, scale);
         }
 
         _menu.Draw(renderer);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"));
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"));
     }
 
     /// <summary>The equipment and the special conditions, two per line.</summary>
@@ -104,7 +116,7 @@ public sealed class BriefingScene : Scene
             facts.Add(Text.Format("briefing.vision", rules.VisionRadius));
         }
 
-        if (_map.IsCompletedSuccessfully && _map.Result.StepLimit is { } limit)
+        if (_map?.StepLimit is { } limit)
         {
             facts.Add(Text.Format("briefing.rations", limit));
         }
@@ -118,7 +130,23 @@ public sealed class BriefingScene : Scene
         return lines;
     }
 
-    private void Start() => Services.Scenes.Switch(new MissionScene(Services, _setup, _map.Result));
+    /// <summary>Works on the map for a moment, until it is ready.</summary>
+    private void BuildMap()
+    {
+        var start = Stopwatch.GetTimestamp();
+        while (_map is null && Stopwatch.GetElapsedTime(start) < BuildTime && _search.MoveNext())
+        {
+            _map = _search.Current;
+        }
+    }
+
+    private void Start()
+    {
+        if (_map is { } map)
+        {
+            Services.Scenes.Switch(new MissionScene(Services, _setup, map));
+        }
+    }
 
     private void GoBack() => Services.Scenes.Switch(_setup.ReturnTo);
 }

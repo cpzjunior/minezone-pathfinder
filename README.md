@@ -63,8 +63,16 @@ Click an image to open the video.
 
 ## Requirements
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- Windows, Linux or macOS (MonoGame DesktopGL)
+The desktop game only needs the [.NET 10 SDK](https://dotnet.microsoft.com/download). The other
+versions are optional:
+
+| Version | Project | MonoGame | Install besides .NET |
+|---|---|---|---|
+| Desktop (Windows, Linux, macOS) | `src/MinezonePathfinder` | DesktopGL 3.8.6.1 | Nothing |
+| Browser | `src/MinezonePathfinder.Web` | WebGL2 3.8.7-preview.1 (a preview) | `wasm-tools` workload |
+| Android 9 or newer | `src/MinezonePathfinder.Android` | Android 3.8.6.1 | `android` workload, Android SDK and a JDK |
+
+The commands are in [Build the browser and Android versions](docs/03-how-to/README.md#build-the-browser-and-android-versions).
 
 ## Run
 
@@ -80,16 +88,20 @@ the fonts.
 
 Every device works at the same time.
 
-| | Keyboard | Mouse | Gamepad |
-|---|---|---|---|
-| Walk | Arrows or WASD | Left click on a square | Left stick or D-pad |
-| Scan | E, aim, Enter | Middle click, or the SCANNER button and left click | X, aim, A |
-| Flag | F, aim, Enter | Right click | Y, aim, A |
-| Put the tool away | Esc | — | B |
-| Pause | Esc or P | — | Start |
-| Fullscreen | F11 or Alt+Enter | — | — |
-| Screenshot | F2 | — | — |
-| Record video (needs ffmpeg) | F3 | — | — |
+| | Keyboard | Mouse | Gamepad | Touch |
+|---|---|---|---|---|
+| Walk | Arrows or WASD | Left click on a square | Left stick or D-pad | Tap a square |
+| Scan | E, aim, Enter | Middle click, or the SCANNER button and left click | X, aim, A | Scanner button, then tap the square twice |
+| Flag | F, aim, Enter | Right click | Y, aim, A | Flag button, then tap the squares |
+| Put the tool away | Esc | — | B | Tap its button again |
+| Pause | Esc or P | — | Start | Button in the corner |
+| Fullscreen | F11 or Alt+Enter | — | — | — |
+| Screenshot | F2 | — | — | — |
+| Record video (needs ffmpeg) | F3 | — | — | — |
+
+With a finger, a tap walks at once over known ground, but a square that may explode takes **two taps**: the first
+one only marks it, and sliding the finger corrects the choice. The menus have a directional pad, an **OK**
+and an **X** (back) on the screen.
 
 A number counts the mines in the 8 squares around it. A square without a number has none, so
 its neighbors open by themselves. Ruins, unstable ground, crates, checkpoints and the

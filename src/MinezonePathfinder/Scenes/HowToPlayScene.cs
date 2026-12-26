@@ -65,7 +65,7 @@ public sealed class HowToPlayScene : Scene
             y += 51f;
         }
 
-        foreach (var device in new[] { InputDevice.Keyboard, InputDevice.Mouse, InputDevice.Gamepad })
+        foreach (var device in Input.UsingTouch ? new[] { InputDevice.Touch } : new[] { InputDevice.Keyboard, InputDevice.Mouse, InputDevice.Gamepad })
         {
             renderer.DrawText(renderer.UiFont, Text.Get(MissionScene.HelpKey(device)), new Vector2(640f, y + 6f), renderer.Theme.TextDim, TextAlign.Center, MissionScene.HelpScale);
             y += 28f;

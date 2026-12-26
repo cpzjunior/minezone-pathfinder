@@ -116,6 +116,6 @@ Assim, toda meta é possível, qualquer que seja o mapa.
 A garantia vale **a partir do início** da missão. Depois de um erro, uma carga desperdiçada ou uma
 ponte queimada, pode sobrar um chute.
 
-A geração roda em segundo plano enquanto a tela de instruções aparece (`BriefingScene`).
+A geração avança um pouco em cada quadro enquanto a tela de instruções aparece (`BriefingScene`).
 
 Anterior: [1. Arquitetura](../01-architecture/README.pt-BR.md) · Próximo: [3. Receitas](../03-how-to/README.pt-BR.md)

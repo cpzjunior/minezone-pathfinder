@@ -59,6 +59,7 @@ regras:
 | `UI/` | O `Menu` usado por todas as telas | Componentes de UI |
 | `Rendering/` | Primitivas, desenhos do tabuleiro, temas, captura | Infraestrutura (saída) |
 | `Input/` | Leitura dos dispositivos e os controladores do jogador | Infraestrutura (entrada) |
+| `Platform/` | O que muda entre desktop, navegador e Android | Infraestrutura |
 | `Audio/`, `Localization/`, `Settings/` | Sintetizador, traduções, arquivos JSON | Infraestrutura |
 | `MinezonePathfinderGame.cs` | Cria e conecta tudo | Raiz de composição |
 
@@ -84,12 +85,44 @@ devolve um comando. O que se move entre os turnos (o operador deslizando, partí
 espalhando) é desenho e mora na cena. As regras resolvem a explosão inteira em uma chamada;
 `BoardEffects` atrasa cada clarão conforme sua onda, para o olho acompanhar.
 
+## Um jogo, várias plataformas
+
+`Platform/IGamePlatform.cs` lista tudo o que muda entre os sistemas: onde ficam os saves, se o
+jogo pode fechar, se ele roda em uma janela, se o dedo é o controle habitual. As cenas fazem
+perguntas ("posso sair?") e nunca verificam em que sistema estão.
+
+| Projeto | Classe de plataforma | Saves | Fica de fora |
+|---|---|---|---|
+| `src/MinezonePathfinder` | `DesktopPlatform` | Arquivos | — |
+| `src/MinezonePathfinder.Web` | `WebPlatform` | `localStorage` do navegador | Capturas, "Sair" |
+| `src/MinezonePathfinder.Android` | `AndroidPlatform` | Arquivos do aplicativo | Capturas, opções de janela |
+
+Os projetos web e Android incluem os arquivos do projeto de desktop, em vez de referenciar uma
+biblioteca, porque cada um compila com um pacote diferente do MonoGame.
+
+### Um dedo em um campo minado
+
+`Input/TouchController.cs` é mais um `IMissionController`, como o mouse. Um dedo cobre mais de uma casa em
+um campo cheio, e um passo errado encerra a missão. Por isso a regra é: **o que pode ser desfeito leva um
+toque, o que não pode leva dois**.
+
+- Andar por terreno aberto, pôr bandeiras e tudo o que as regras recusariam acontecem na hora.
+- Um passo em terreno desconhecido ou instável e uma varredura só marcam a casa (`AimState.Chosen`). A
+  linha e a coluna dela se acendem, para saber qual é debaixo do dedo, e deslizar corrige.
+
+### Sem segundo plano no navegador
+
+O navegador roda o jogo em uma única thread: um cálculo longo congelaria a página. `MapGenerator.Search` é
+um iterador que retorna depois de cada comando do solucionador, e `BriefingScene` o avança por alguns
+milissegundos em cada quadro. Todas as plataformas usam o mesmo código, e uma semente gera o mesmo mapa em
+todas.
+
 ## Padrões, e onde encontrá-los
 
 | Padrão | Onde | Em uma frase |
 |---|---|---|
 | Command | `MissionCommand`, `Mission.Execute` | Controladores pedem; as regras aceitam ou recusam |
-| Strategy | `IMissionController`: botões, mouse, bot | Mesma interface, jogadores intercambiáveis |
+| Strategy | `IMissionController`: botões, mouse, toque, bot | Mesma interface, jogadores intercambiáveis |
 | Observer / barramento de eventos | `Core/Events/` | As regras não sabem quem toca os sons |
 | Máquina de estados | `SceneManager`, `MissionPhase` | Um estado por vez |
 | Raiz de composição | `MinezonePathfinderGame.LoadContent` | Todos os serviços nascem em um lugar |

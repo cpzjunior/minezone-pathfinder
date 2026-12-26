@@ -59,6 +59,7 @@ makes the rules:
 | `UI/` | The `Menu` widget used by every screen | UI components |
 | `Rendering/` | Primitives, board drawings, themes, frame capture | Infrastructure (output) |
 | `Input/` | Device snapshot and the controllers of the player | Infrastructure (input) |
+| `Platform/` | What changes between desktop, browser and Android | Infrastructure |
 | `Audio/`, `Localization/`, `Settings/` | Synthesizer, translations, JSON files | Infrastructure |
 | `MinezonePathfinderGame.cs` | Creates and wires everything | Composition root |
 
@@ -84,12 +85,43 @@ returns a command. What moves between turns (the operator gliding, particles, th
 spreading) is drawing, and lives in the scene. The rules resolve a whole explosion in one
 call; `BoardEffects` delays each flash by its wave so that the eye can follow.
 
+## One game, several platforms
+
+`Platform/IGamePlatform.cs` lists everything that changes between systems: where the saves go,
+whether the game can quit, whether it runs in a window, whether a finger is the usual control.
+Scenes ask it questions ("can I quit?") and never check which system they run on.
+
+| Project | Platform class | Saves | Left out |
+|---|---|---|---|
+| `src/MinezonePathfinder` | `DesktopPlatform` | Files | — |
+| `src/MinezonePathfinder.Web` | `WebPlatform` | The browser's `localStorage` | Captures, "Quit" |
+| `src/MinezonePathfinder.Android` | `AndroidPlatform` | Files of the app | Captures, window options |
+
+The web and Android projects include the source files of the desktop project, instead of
+referencing a library, because each one compiles against a different MonoGame package.
+
+### A finger on a minefield
+
+`Input/TouchController.cs` is one more `IMissionController`, like the mouse. A finger covers more than one
+square of a crowded board, and one wrong step ends the mission. So the rule is: **what can be undone takes
+one tap, what cannot takes two**.
+
+- Walking over open ground, flagging and everything the rules would refuse happen at once.
+- A step on unknown or unstable ground and a scan only mark the square (`AimState.Chosen`). Its row and
+  column light up, so it can be told which one it is under the finger, and sliding corrects it.
+
+### No background in the browser
+
+A browser runs the game in a single thread: a long calculation would freeze the page. `MapGenerator.Search`
+is an iterator that returns after each command of the solver, and `BriefingScene` advances it for a few
+milliseconds per frame. Every platform uses the same code, and a seed gives the same map everywhere.
+
 ## Patterns, and where to find them
 
 | Pattern | Where | In one sentence |
 |---|---|---|
 | Command | `MissionCommand`, `Mission.Execute` | Controllers ask; the rules allow or refuse |
-| Strategy | `IMissionController`: buttons, mouse, bot | Same interface, interchangeable players |
+| Strategy | `IMissionController`: buttons, mouse, touch, bot | Same interface, interchangeable players |
 | Observer / event bus | `Core/Events/` | The rules do not know who plays sounds |
 | State machine | `SceneManager`, `MissionPhase` | One state at a time |
 | Composition root | `MinezonePathfinderGame.LoadContent` | All services are created in one place |

@@ -23,8 +23,21 @@ public sealed class CampaignScene : Scene
     /// <summary>Text size in the panel.</summary>
     internal const float PanelTextScale = 0.65f;
 
+    /// <summary>With a finger, the list and the panel leave both sides to the buttons.</summary>
+    internal const float TouchRowWidth = 440f;
+
+    /// <summary>Text size of a row of the narrow list.</summary>
+    internal const float TouchRowTextScale = 0.64f;
+
+    /// <summary>Width of the text in the narrow panel.</summary>
+    internal const float TouchPanelTextWidth = 370f;
+
+    /// <summary>Text size of the title of the narrow panel.</summary>
+    internal const float TouchPanelTitleScale = 0.74f;
+
     private readonly IScene _back;
     private readonly Menu _menu;
+    private readonly bool _isNarrow;
     private float _resetConfirm;
 
     /// <summary>Builds the mission list.</summary>
@@ -34,7 +47,16 @@ public sealed class CampaignScene : Scene
         : base(services)
     {
         _back = back;
-        _menu = new Menu { CenterX = 380f, Top = MenuTop, Width = 680f, RowHeight = RowHeight, TextScale = 0.7f, OnBack = GoBack };
+        _isNarrow = services.Input.UsingTouch;
+        _menu = new Menu
+        {
+            CenterX = _isNarrow ? TouchLayout.RowsStart + TouchRowWidth / 2f : 380f,
+            Top = MenuTop,
+            Width = _isNarrow ? TouchRowWidth : 680f,
+            RowHeight = RowHeight,
+            TextScale = _isNarrow ? TouchRowTextScale : 0.7f,
+            OnBack = GoBack,
+        };
         foreach (var mission in MissionCatalog.All)
         {
             var id = mission.Id;
@@ -85,12 +107,20 @@ public sealed class CampaignScene : Scene
             if (Services.Campaign.IsUnlocked(id))
             {
                 var y = MenuTop + i * RowHeight + (RowHeight - 8f) / 2f;
-                ScreenDrawing.DrawStarRow(renderer, new Vector2(640f, y), Services.Campaign.RecordOf(id).Stars, MissionCatalog.StarsPerMission, 10f);
+                var stars = Services.Campaign.RecordOf(id).Stars;
+                if (_isNarrow)
+                {
+                    ScreenDrawing.DrawStarRow(renderer, new Vector2(TouchLayout.RowsStart + TouchRowWidth - 42f, y), stars, MissionCatalog.StarsPerMission, 6f, 15f);
+                }
+                else
+                {
+                    ScreenDrawing.DrawStarRow(renderer, new Vector2(640f, y), stars, MissionCatalog.StarsPerMission, 10f);
+                }
             }
         }
 
         DrawPanel(renderer);
-        ScreenDrawing.DrawFooter(renderer, Text.Get("menu.hint"), 678f);
+        ScreenDrawing.DrawFooter(renderer, Services.Hint("menu.hint"), 678f);
     }
 
     /// <summary>The right-hand panel: what the highlighted mission is about, and its records.</summary>
@@ -98,7 +128,8 @@ public sealed class CampaignScene : Scene
     {
         var theme = renderer.Theme;
         var font = renderer.UiFont;
-        var panel = new Rectangle(760, 104, 480, 552);
+        var panel = _isNarrow ? new Rectangle(664, 104, 406, 552) : new Rectangle(760, 104, 480, 552);
+        var textWidth = _isNarrow ? TouchPanelTextWidth : PanelTextWidth;
         renderer.FillRect(panel, theme.Panel * 0.9f);
         renderer.DrawRectOutline(panel, theme.Line, 2);
 
@@ -110,19 +141,19 @@ public sealed class CampaignScene : Scene
         if (index >= MissionCatalog.All.Count)
         {
             var key = index == MissionCatalog.All.Count ? "campaign.reset.help" : "campaign.help";
-            renderer.DrawWrapped(font, Text.Get(key), centerX, 200f, PanelTextWidth, theme.TextDim, PanelTextScale);
+            renderer.DrawWrapped(font, Text.Get(key), centerX, 200f, textWidth, theme.TextDim, PanelTextScale);
             return;
         }
 
         var id = MissionCatalog.All[index].Id;
-        renderer.DrawText(font, Text.Get($"mission.{id}"), new Vector2(centerX, 190f), theme.Accent, TextAlign.Center, 0.85f);
+        renderer.DrawText(font, Text.Get($"mission.{id}"), new Vector2(centerX, 190f), theme.Accent, TextAlign.Center, _isNarrow ? TouchPanelTitleScale : 0.85f);
         if (!Services.Campaign.IsUnlocked(id))
         {
-            renderer.DrawWrapped(font, Text.Get("campaign.locked"), centerX, 245f, PanelTextWidth, theme.TextDim, PanelTextScale);
+            renderer.DrawWrapped(font, Text.Get("campaign.locked"), centerX, 245f, textWidth, theme.TextDim, PanelTextScale);
             return;
         }
 
-        renderer.DrawWrapped(font, Text.Get($"mission.{id}.story"), centerX, 245f, PanelTextWidth, theme.Text, PanelTextScale);
+        renderer.DrawWrapped(font, Text.Get($"mission.{id}.story"), centerX, 245f, textWidth, theme.Text, PanelTextScale);
         var record = Services.Campaign.RecordOf(id);
         if (record.Attempts > 0)
         {

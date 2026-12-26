@@ -29,7 +29,8 @@ public static class MissionHud
     /// <param name="mission">The mission.</param>
     /// <param name="setup">What is being played.</param>
     /// <param name="scannerInHand">True while aiming the scanner.</param>
-    public static void Draw(Renderer renderer, Localizer text, Mission mission, MissionSetup setup, bool scannerInHand)
+    /// <param name="hasPauseButton">True if the corner belongs to the pause button.</param>
+    public static void Draw(Renderer renderer, Localizer text, Mission mission, MissionSetup setup, bool scannerInHand, bool hasPauseButton)
     {
         var theme = renderer.Theme;
         var font = renderer.UiFont;
@@ -62,16 +63,17 @@ public static class MissionHud
             DrawColumn(renderer, x + ColumnWidth, text.Get("hud.checkpoints"), Number(left), left == 0 ? theme.Good : theme.Text);
         }
 
+        x = hasPauseButton ? 1130f : 1190f;
         if (mission.Map.StepLimit is { } limit)
         {
             var left = Math.Max(0, limit - mission.Steps);
-            DrawColumn(renderer, 1190f, text.Get("hud.rations"), Number(left), left <= limit / 5 ? theme.Bad : theme.Text);
+            DrawColumn(renderer, x, text.Get("hud.rations"), Number(left), left <= limit / 5 ? theme.Bad : theme.Text);
             return;
         }
 
         // The goal of the route star; the number dims once the star is out of reach.
         var par = mission.Map.ParSteps;
-        DrawColumn(renderer, 1190f, text.Get("hud.steps"), $"{Number(mission.Steps)}/{Number(par)}", mission.Steps <= par ? theme.Text : theme.TextDim);
+        DrawColumn(renderer, x, text.Get("hud.steps"), $"{Number(mission.Steps)}/{Number(par)}", mission.Steps <= par ? theme.Text : theme.TextDim);
     }
 
     private static void DrawColumn(Renderer renderer, float centerX, string label, string value, Color color)

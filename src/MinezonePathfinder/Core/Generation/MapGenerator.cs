@@ -26,7 +26,15 @@ public static class MapGenerator
     /// <summary>Builds a field. The same rules and seed always give the same one.</summary>
     /// <param name="rules">Size, mines and everything else.</param>
     /// <param name="seed">Seed of the randomness.</param>
-    public static MissionMap Generate(MissionRules rules, int seed)
+    public static MissionMap Generate(MissionRules rules, int seed) => Search(rules, seed).OfType<MissionMap>().First();
+
+    /// <summary>
+    /// The same search in small steps, for whoever must draw a frame between them: null while it is
+    /// still looking, and then the map. A browser has a single thread, so there is no background there.
+    /// </summary>
+    /// <param name="rules">Size, mines and everything else.</param>
+    /// <param name="seed">Seed of the randomness.</param>
+    public static IEnumerable<MissionMap?> Search(MissionRules rules, int seed)
     {
         var random = new Random(seed);
         var mines = rules.Mines;
@@ -35,9 +43,19 @@ public static class MapGenerator
         {
             for (var attempt = 0; attempt < AttemptsPerLevel; attempt++)
             {
-                if (TryBuild(rules, mines, ruins, random) is { } field && Solve(field, rules, seed) is { } map)
+                yield return null;
+                if (TryBuild(rules, mines, ruins, random) is not { } field)
                 {
-                    return map;
+                    continue;
+                }
+
+                foreach (var map in Play(field, rules, seed))
+                {
+                    yield return map;
+                    if (map is not null)
+                    {
+                        yield break;
+                    }
                 }
             }
 
@@ -53,7 +71,10 @@ public static class MapGenerator
     /// <param name="rules">Rules of the mission.</param>
     /// <param name="seed">Seed stored in the map.</param>
     /// <returns>The map with the solver's numbers, or null if it needs a guess.</returns>
-    public static MissionMap? Solve(Minefield field, MissionRules rules, int seed = 0)
+    public static MissionMap? Solve(Minefield field, MissionRules rules, int seed = 0) => Play(field, rules, seed).LastOrDefault();
+
+    /// <summary>Plays a field with the solver, one command per step: null until the map, if it comes.</summary>
+    private static IEnumerable<MissionMap?> Play(Minefield field, MissionRules rules, int seed)
     {
         // The solver plays the real rules, without rations: its steps define them.
         var trial = new Mission(new MissionMap(field, rules with { RationFactor = 0f }, 0, 0, seed), new EventBus());
@@ -63,13 +84,17 @@ public static class MapGenerator
             var command = solver.NextCommand(trial, 0f);
             if (command.Kind == CommandKind.None)
             {
-                return null;
+                yield break;
             }
 
             trial.Execute(command);
+            yield return null;
         }
 
-        return trial.Result is { Won: true } result ? new MissionMap(field, rules, result.Steps, result.ScansUsed, seed) : null;
+        if (trial.Result is { Won: true } result)
+        {
+            yield return new MissionMap(field, rules, result.Steps, result.ScansUsed, seed);
+        }
     }
 
     private static Minefield? TryBuild(MissionRules rules, int mines, int ruins, Random random)
